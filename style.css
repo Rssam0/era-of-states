@@ -271,3 +271,45 @@ button[disabled] { opacity: .45; cursor: not-allowed; }
   .kv-grid { grid-template-columns: 1fr 1fr; }
   .brand-name { font-size: 16px; }
 }
+
+/* ---------------------------------------------------------- world browser */
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 8px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips .small-btn { white-space: nowrap; flex: 0 0 auto; }
+.small-btn.active { border-color: var(--sand); color: var(--sand); background: rgba(200,162,92,.12); }
+.country-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.country-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  text-align: right; padding: 9px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+  font: inherit; cursor: pointer; position: relative;
+}
+.country-card .cname { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.country-card .cmeta { font-size: 10px; color: var(--muted); }
+.country-card.mine { border-color: rgba(200,162,92,.6); background: rgba(200,162,92,.08); }
+.country-card .tag { position: absolute; top: 6px; left: 6px; font-size: 9px; padding: 1px 5px; }
+.region { min-height: 52px; height: auto; }
+.map-grid { align-items: stretch; }
+
+/* ------------------------------------------------------------- map canvas */
+.mapwrap { position: relative; height: calc(100vh - 210px); min-height: 420px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+#map { position: absolute; inset: 0; background: #071320; }
+.map-hud { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+.map-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,.18); background: rgba(12,20,30,.82); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; }
+.map-label { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: rgba(8,16,26,.62); border: 1px solid rgba(255,255,255,.10); color: #f2efe8; font-size: 10.5px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.map-label img { width: 14px; height: 10px; border-radius: 2px; object-fit: cover; }
+.map-label.mine { border-color: rgba(200,162,92,.7); color: #f4d9a4; }
+.map-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 52%; overflow-y: auto; background: rgba(14,18,24,.96); border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; padding: 10px 12px 14px; transform: translateY(102%); transition: transform .22s ease; z-index: 4; }
+.map-sheet.open { transform: translateY(0); }
+.sheet-head { display: flex; align-items: center; gap: 8px; }
+.sheet-head .flag { width: 30px; height: 20px; border-radius: 3px; object-fit: cover; }
+.sheet-head .sn { font-size: 14px; font-weight: 800; }
+.sheet-head .sm { font-size: 10.5px; color: var(--muted); }
+.sheet-x { margin-inline-start: auto; background: none; border: 0; color: var(--muted); font-size: 15px; cursor: pointer; }
+.reg-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.reg-row { display: flex; align-items: center; gap: 7px; width: 100%; text-align: right; padding: 7px 8px; border-radius: 8px; border: 1px solid transparent; background: var(--panel-2); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.reg-row.sel { border-color: var(--sand); }
+.reg-row .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.reg-row .rn { flex: 1; }
+.sheet-detail { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.map-sheet { max-height: 44%; }
