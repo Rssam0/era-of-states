@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f1114">
 <title>عصر الحرب</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div id="app" class="app">
@@ -48,23 +48,31 @@
   </main>
 
   <nav id="tabs" class="tabs" hidden>
-    <button data-tab="map">الخريطة</button>
-    <button data-tab="company">الشركة</button>
-    <button data-tab="market">السوق</button>
-    <button data-tab="army">الجيش</button>
-    <button data-tab="politics">السياسة</button>
-    <button data-tab="diplomacy">الدبلوماسية</button>
-    <button data-tab="missions">المهام</button>
-    <button data-tab="profile">الملف</button>
+    <button data-tab="inventory"><b>📦</b><span>المخزون</span></button>
+    <button data-tab="army"><b>🛡</b><span>الوحدة</span></button>
+    <button data-tab="battles"><b>⚔</b><span>المعارك</span></button>
+    <button data-tab="market"><b>📈</b><span>السوق</span></button>
+    <button data-tab="company"><b>🏭</b><span>الشركات</span></button>
   </nav>
+
+  <aside id="rail" class="rail" hidden>
+    <button data-tab="profile">التقدّم</button>
+    <button data-tab="shop">المتجر</button>
+    <button data-tab="news">الأخبار</button>
+    <button data-tab="politics">الدولة</button>
+    <button data-tab="party">الحزب</button>
+    <button data-tab="ranks">التصنيفات</button>
+    <button data-tab="missions">الأحداث</button>
+    <button data-tab="feed">الموجز</button>
+  </aside>
 
   <div id="toast" class="toast" hidden></div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="config.js?v=8"></script>
-<script src="app-core.js?v=8"></script>
-<script src="app-map.js?v=8"></script>
-<script src="app-panels.js?v=8"></script>
-<script src="app-battle.js?v=8"></script>
+<script src="config.js?v=10"></script>
+<script src="app-core.js?v=10"></script>
+<script src="app-map.js?v=10"></script>
+<script src="app-panels.js?v=10"></script>
+<script src="app-battle.js?v=10"></script>
 </body>
 </html>
