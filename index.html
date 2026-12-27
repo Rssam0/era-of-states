@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1114">
+<title>عصر الحرب</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">⚔</span>
+      <span class="brand-name">عصر الحرب</span>
+    </div>
+    <div class="topbar-right">
+      <span id="clock" class="clock">—</span>
+      <button id="logout" class="ghost-btn" hidden>خروج</button>
+    </div>
+  </header>
+
+  <!-- entry -->
+  <section id="screen-entry" class="screen">
+    <div class="hero">
+      <h1>عصر الحرب</h1>
+      <p class="lede">اقتصاد، سياسة، وجيوش على خريطة واحدة دائمة. كل ما تراه هنا يحسبه الخادم، والمتصفح يعرضه فقط.</p>
+    </div>
+    <div class="card">
+      <label for="username">اسم القائد</label>
+      <input id="username" type="text" maxlength="20" autocomplete="nickname" placeholder="من ٢ إلى ٢٠ حرفاً">
+      <button id="enter-btn" class="primary-btn">ادخل العالم</button>
+      <p id="entry-error" class="error" hidden></p>
+      <p class="hint">الدخول بجلسة مجهولة: لا كلمة مرور، والجلسة محفوظة في هذا المتصفح.</p>
+    </div>
+    <div class="card muted">
+      <h2>حالة العالم</h2>
+      <div id="world-teaser" class="kv-grid"></div>
+    </div>
+  </section>
+
+  <!-- game -->
+  <main id="screen-game" class="screen" hidden>
+    <div id="status-strip" class="status-strip"></div>
+    <div id="view" class="view"></div>
+  </main>
+
+  <nav id="tabs" class="tabs" hidden>
+    <button data-tab="map">الخريطة</button>
+    <button data-tab="company">الشركة</button>
+    <button data-tab="market">السوق</button>
+    <button data-tab="army">الجيش</button>
+    <button data-tab="politics">السياسة</button>
+    <button data-tab="diplomacy">الدبلوماسية</button>
+    <button data-tab="missions">المهام</button>
+    <button data-tab="profile">الملف</button>
+  </nav>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
