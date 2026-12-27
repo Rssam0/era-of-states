@@ -379,7 +379,8 @@ function viewProfile(d) {
     <div class="card">
       <h2>الترتيب</h2>
       ${d.rankings.map((r, i) => `<div class="row"><span class="label">${num(i + 1)}. ${esc(r.name)}</span><span class="value">${num(r.level)}</span></div>`).join('')}
-    </div>`;
+    </div>
+    <p class="disclaimer">الحدود والمساحات في هذه الخريطة مبسطة لأغراض اللعب، ولا تمثل موقفاً سياسياً.</p>`;
 }
 
 function ledgerLabel(t) {
