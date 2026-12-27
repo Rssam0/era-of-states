@@ -134,7 +134,7 @@ function viewArmy(d) {
   const units = d.army.units;
   return `
     <div class="card">
-      <h2>الجيش</h2>
+      <h2>الوحدة العسكرية</h2>
       <p class="hint">الوحدات تُشترى في العاصمة، وتُنشر في منطقة تملكها، ثم تهجم على منطقة مجاورة.</p>
       <div class="list">
         ${d.army.types.map((t) => `
@@ -392,3 +392,64 @@ function ledgerLabel(t) {
     resistance_support: 'دعم المقاومة', citizenship: 'جنسية', storage_upgrade: 'توسيع مخزن'
   })[t] || t;
 }
+
+
+/* --------------------------------------------------------------- inventory */
+function viewInventory(d) {
+  const items = d.inventory || [];
+  const cards = items.map((i) => `
+    <div class="item-card">
+      <div class="item-qty">${num(i.quantity)}</div>
+      <div class="item-name">${esc(i.name_ar || i.code)}</div>
+      ${Number(i.locked) > 0 ? `<div class="item-locked">محتجز ${num(i.locked)}</div>` : ''}
+    </div>`).join('');
+  return `
+    <h2>المخزون</h2>
+    <p class="hint">ما تملكه من مواد. كل مادة هنا يعرضها الخادم من مخزونك الحقيقي.</p>
+    ${items.length ? `<div class="item-grid">${cards}</div>` : '<p class="empty">لا شيء في المخزون.</p>'}
+    <div class="card muted">
+      <div class="kv"><div class="k">المواد المختلفة</div><div class="v">${num(items.length)}</div></div>
+      <div class="kv"><div class="k">إجمالي الوحدات</div><div class="v">${num(items.reduce((a, i) => a + Number(i.quantity || 0), 0))}</div></div>
+    </div>`;
+}
+
+/* ----------------------------------------------------------------- battles */
+function viewBattles(d) {
+  const bs = d.battles || [];
+  const rows = bs.map((b) => `
+    <div class="card">
+      <div class="row"><span class="label">${esc(b.region_name || '')}</span><span class="value">${esc(statusLabel(b.status))}</span></div>
+      <div class="sub">${esc(b.attacker_name || '')} ضد ${esc(b.defender_name || '')}</div>
+      <div class="row"><span class="label">قوة المهاجم</span><span class="value">${num(Math.round(b.attacker_strength || 0))}</span></div>
+      <div class="row"><span class="label">قوة المدافع</span><span class="value">${num(Math.round(b.defender_strength || 0))}</span></div>
+      <div class="sub">${b.starts_at ? 'تبدأ ' + date(b.starts_at) : ''} ${b.ends_at ? '· تنتهي ' + date(b.ends_at) : ''}</div>
+    </div>`).join('');
+  return `
+    <h2>المعارك</h2>
+    <div class="chip-row">
+      <span class="chip">الجارية <b>${num(bs.filter((b) => b.status === 'active').length)}</b></span>
+      <span class="chip">المنتهية <b>${num(bs.filter((b) => b.status !== 'active').length)}</b></span>
+    </div>
+    ${bs.length ? rows : '<p class="empty">لا معارك بعد.</p>'}
+    <div class="card muted">
+      <p class="hint">تبويبات اللعبة الأصلية: النشطة · السجل · المزادات · العقود. المزادات والعقود غير مبنية بعد.</p>
+    </div>`;
+}
+
+function statusLabel(s) {
+  return ({ active: 'جارية', resolved: 'منتهية', pending: 'بالانتظار', cancelled: 'ملغاة' })[s] || (s || '');
+}
+
+/* --------------------------------------------------------------- placeholders */
+function notBuilt(title, tabs) {
+  return `
+    <h2>${esc(title)}</h2>
+    <div class="card muted">
+      <p class="hint">هذه الشاشة غير مبنية بعد. تبويباتها في اللعبة الأصلية: ${tabs.map((t) => `<b>${esc(t)}</b>`).join(' · ')}.</p>
+    </div>`;
+}
+function viewParty() { return notBuilt('الحزب', ['Home', 'Members', 'Motions', 'Account', 'Donations', 'Transactions', 'Applications']); }
+function viewShop() { return notBuilt('المتجر', ['Home', 'Skins', 'Packs', 'Banners', 'Propositions']); }
+function viewNews() { return notBuilt('الأخبار', ['Articles', 'Write', 'Subscriptions']); }
+function viewRanks() { return notBuilt('التصنيفات', ['Citizens', 'Countries', 'Military Units', 'Alliances']); }
+function viewFeed() { return notBuilt('الموجز', ['Feed']); }
