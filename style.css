@@ -392,3 +392,19 @@ button[disabled] { opacity: .45; cursor: not-allowed; }
 
 /* the hidden attribute must win over the layout display rules */
 [hidden] { display: none !important; }
+
+/* --------------------------------------------------------- first-run path */
+.onboard {
+  border: 1px solid rgba(200,162,92,.35);
+  background: linear-gradient(180deg, rgba(200,162,92,.10), rgba(200,162,92,.03));
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 4px 0 12px;
+}
+.onb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.onb-step { font-size: 11px; color: var(--sand); }
+.onb-skip { border: 0; background: transparent; color: var(--muted); font-size: 11px; text-decoration: underline; padding: 2px 4px; }
+.onb-line { margin: 8px 0 10px; font-size: 13px; line-height: 1.6; }
+.onb-controls { display: flex; flex-direction: column; gap: 8px; }
+.onb-controls select, .onb-controls input { width: 100%; }
+.purpose { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0 0 10px; }
