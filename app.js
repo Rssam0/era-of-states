@@ -282,9 +282,20 @@ function render() {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
 }
 
+function bar(label, value, max, cls) {
+  const pct = Math.max(0, Math.min(100, Math.round((value / (max || 1)) * 100)));
+  return `<div class="hbar"><span class="hl">${label}</span><span class="ht"><i class="${cls}" style="width:${pct}%"></i></span><span class="hv">${num(value)}</span></div>`;
+}
+
 function strip(d) {
   const c = d.company;
-  return `
+  const st = (d.me && d.me.stats) || {};
+  return `<div class="hud-bars">
+    ${bar('صحة', st.health || 0, 100, 'hp')}
+    ${bar('طاقة', st.energy || 0, 100, 'en')}
+    ${bar('جوع', st.hunger || 0, 100, 'hg')}
+    ${bar('معنويات', st.morale || 0, 100, 'mo')}
+  </div>` + `
     <span class="chip">المستوى <b>${num(d.me.level)}</b></span>
     <span class="chip">الرصيد <b>${num(d.me.wallet)}</b></span>
     <span class="chip">${esc(d.me.country_name || '')}</span>
@@ -315,6 +326,7 @@ async function loadWorld() {
 function mapShell() {
   return `<div class="mapwrap">
     <div id="map"></div>
+    <div class="map-search"><input id="map-q" type="search" placeholder="ابحث عن دولة…" autocomplete="off"><div id="map-q-list" class="q-list"></div></div>
     <div class="map-hud">
       <button class="map-btn" data-action="map-zoom" data-id="in">+</button>
       <button class="map-btn" data-action="map-zoom" data-id="out">−</button>
@@ -327,8 +339,28 @@ function mapShell() {
 function viewMap() {
   if (!state.world) { loadWorld(); }
   else if (!MAP) initMap();
-  setTimeout(() => { renderSheet(); }, 0);
+  setTimeout(() => { renderSheet(); wireSearch(); }, 0);
   return mapShell();
+}
+
+function wireSearch() {
+  const inp = document.getElementById('map-q');
+  const list = document.getElementById('map-q-list');
+  if (!inp || !list) return;
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim();
+    if (!q || !state.world) { list.innerHTML = ''; list.classList.remove('open'); return; }
+    const hits = state.world.countries.filter((c) => c.name_ar.includes(q)).slice(0, 8);
+    list.innerHTML = hits.map((c) => `<button class="q-hit" data-country="${c.id}"><img src="https://flagcdn.com/w20/${c.code.toLowerCase()}.png" alt=""><span>${esc(c.name_ar)}</span></button>`).join('');
+    list.classList.toggle('open', hits.length > 0);
+    list.querySelectorAll('.q-hit').forEach((b) => b.addEventListener('click', () => {
+      const cid = b.dataset.country;
+      inp.value = '';
+      list.innerHTML = '';
+      list.classList.remove('open');
+      selectCountry(cid);
+    }));
+  });
 }
 
 async function initMap() {
