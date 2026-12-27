@@ -379,3 +379,13 @@ button[disabled] { opacity: .45; cursor: not-allowed; }
 
 /* keep page content clear of the side rail */
 .view.with-rail { padding-inline-end: 58px; }
+
+/* -------------------------------------------------------------- disclaimer */
+.disclaimer {
+  margin: 14px 2px 6px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  opacity: .8;
+  text-align: center;
+}
