@@ -145,7 +145,11 @@ async function boot() {
   try {
     const pub = await rpc('view_public');
     renderTeaser(pub);
-  } catch (e) { /* world teaser is optional */ }
+  } catch (e) {
+    console.error('view_public failed', e);
+    const box = el('world-teaser');
+    if (box) box.innerHTML = `<div class="kv"><div class="k">تعذر تحميل حالة العالم</div><div class="v" style="font-size:11px;">${esc(e.message)}</div></div>`;
+  }
 
   try {
     await signIn();
@@ -515,23 +519,20 @@ function viewPolitics(d) {
       <button class="small-btn" style="margin-top:8px;" data-action="register-party">أسّس حزباً</button>
     </div>
 
+    ${p.elections.length ? p.elections.map((election) => `
     <div class="card">
-      <h2>الاقتراع</h2>
-      ${election ? `
-        <div class="item">
-          <div class="title">${election.election_type === 'congress' ? 'انتخابات الكونغرس' : 'انتخابات الرئاسة'} — الجولة ${num(election.round)}</div>
-          <div class="sub">ينتهي ${date(election.ends_at)} · ${election.my_vote ? 'صوّتت' : 'لم تصوّت'}</div>
-          ${election.candidates.length ? election.candidates.map((c) => `
-            <div class="row">
-              <span class="label">${esc(c.name)}${c.party ? ' — ' + esc(c.party) : ''}</span>
-              <span class="value">${num(c.votes)}</span>
-              ${election.status === 'open' && !election.my_vote ? `<button class="small-btn" data-action="vote" data-id="${c.id}">صوّت</button>` : ''}
-            </div>`).join('') : '<p class="empty">لا مرشحين.</p>'}
-          <div class="actions">
-            <button class="small-btn" data-action="candidacy" data-id="${election.id}">ترشّح</button>
-          </div>
-        </div>` : '<p class="empty">لا اقتراع مفتوح الآن.</p>'}
-    </div>
+      <h2>${election.election_type === 'congress' ? 'انتخابات الكونغرس' : 'انتخابات الرئاسة'} — الجولة ${num(election.round)}</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;">ينتهي ${date(election.ends_at)} · ${election.my_vote ? 'صوّتت' : 'لم تصوّت'}</div>
+      ${election.candidates.length ? election.candidates.map((c) => `
+        <div class="row">
+          <span class="label">${esc(c.name)}${c.party ? ' — ' + esc(c.party) : ''}</span>
+          <span class="value">${num(c.votes)}</span>
+          ${election.status === 'open' && !election.my_vote ? `<button class="small-btn" data-action="vote" data-id="${c.id}" data-election="${election.id}">صوّت</button>` : ''}
+        </div>`).join('') : '<p class="empty">لا مرشحين.</p>'}
+      <div class="actions">
+        ${election.my_candidacy ? '<span class="tag good">أنت مرشح</span>' : `<button class="small-btn" data-action="candidacy" data-id="${election.id}">ترشّح</button>`}
+      </div>
+    </div>`).join('') : '<div class="card"><h2>الاقتراع</h2><p class="empty">لا اقتراع مفتوح الآن.</p></div>'}
 
     <div class="card">
       <h2>مقاعد الكونغرس</h2>
@@ -807,7 +808,7 @@ async function onAction(ev) {
         return act('cmd_file_candidacy', { p_election: id, p_party: party, p_key: k }, 'تم الترشح');
       }
       case 'vote':
-        return act('cmd_vote', { p_election: d.politics.elections[0].id, p_candidate: id, p_key: k }, 'تم التصويت');
+        return act('cmd_vote', { p_election: btn.dataset.election, p_candidate: id, p_key: k }, 'تم التصويت');
       case 'vote-proposal':
         return act('cmd_vote_proposal', { p_proposal: id, p_vote: btn.dataset.vote, p_key: k }, 'تم التصويت');
       case 'propose': {
@@ -850,5 +851,9 @@ async function onAction(ev) {
 }
 
 /* --------------------------------------------------------------------- boot */
-boot();
+boot().catch((e) => {
+  console.error('boot failed', e);
+  const err = el('entry-error');
+  if (err) { err.textContent = 'تعذر بدء اللعبة: ' + e.message; err.hidden = false; }
+});
 setInterval(() => { if (state.token && state.data) refresh(); }, 20000);
