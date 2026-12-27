@@ -3,7 +3,8 @@ function viewCompany(d) {
   const c = d.company;
   if (!c) {
     const regions = d.world.regions.filter((r) => r.mine);
-    return `<div class="card">
+    return `
+    <p class="purpose">شركتك: ما تنتجه، ومن يعمل فيها، وكم تجمع من الإنتاج.</p><div class="card">
       <h2>أنشئ شركتك</h2>
       <label for="cname">اسم الشركة</label>
       <input id="cname" type="text" maxlength="40" placeholder="مثال: مناجم الغرب">
@@ -110,6 +111,7 @@ function viewMarket(d) {
     </div>`).join('');
 
   return `
+    <p class="purpose">السوق: اشترِ ما تحتاجه وبع ما تنتجه. كل صفقة يمرّرها الخادم.</p>
     <div class="card">
       <h2>السوق</h2>
       <p class="hint">عمولة السوق ${pct(d.ticks.config.market_fee)} تذهب لخزينة الدولة. الطلبات تُنفَّذ فوراً عند التوافق.</p>
@@ -170,6 +172,7 @@ function viewPolitics(d) {
   const p = d.politics;
   const election = p.elections[0];
   return `
+    <p class="purpose">دولة مواطنتك: من يحكمها، ومتى الانتخابات، وما تدفعه من ضرائب.</p>
     <div class="card">
       <h2>السياسة — ${esc(d.me.country_name || '')}</h2>
       <div class="kv-grid">
@@ -265,6 +268,7 @@ function viewDiplomacy(d) {
   const dip = d.diplomacy;
   const others = ((state.world && state.world.countries) || []).filter((c) => c.id !== d.me.country_id);
   return `
+    <p class="purpose">علاقات دولتك بالدول الأخرى: حلف، حرب، أو ميثاق دفاع.</p>
     <div class="card">
       <h2>الدبلوماسية</h2>
       ${dip.can_act ? '' : '<p class="hint">التحرك الدبلوماسي للرئيس أو الوزراء المصرح لهم.</p>'}
@@ -347,6 +351,8 @@ function viewProfile(d) {
   const xpNeed = Number(me.xp_next_level);
   const pctDone = xpNeed > 0 ? Math.min(100, (xpForLevel / xpNeed) * 100) : 0;
   return `
+    <p class="purpose">ملفك: مستواك وخبرتك وأموالك وما تملكه.</p>
+    <p class="purpose">مهام يومية وأسبوعية تمنحك خبرة ومالاً عند إتمامها.</p>
     <div class="card">
       <h2>${esc(me.username)}</h2>
       <div class="sub">${esc(me.country_name || '')} · ${govType(me.government_type)}</div>
@@ -426,6 +432,7 @@ function viewBattles(d) {
       <div class="sub">${b.starts_at ? 'تبدأ ' + date(b.starts_at) : ''} ${b.ends_at ? '· تنتهي ' + date(b.ends_at) : ''}</div>
     </div>`).join('');
   return `
+    <p class="purpose">المعارك الجارية والمنتهية على المناطق، وقوة كل طرف.</p>
     <h2>المعارك</h2>
     <div class="chip-row">
       <span class="chip">الجارية <b>${num(bs.filter((b) => b.status === 'active').length)}</b></span>
