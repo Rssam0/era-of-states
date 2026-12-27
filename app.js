@@ -18,7 +18,10 @@ const state = { token: null, me: null, data: null, tab: 'map', busy: false, sele
 /* ---------------------------------------------------------------- transport */
 async function api(path, options = {}) {
   const headers = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, options.headers || {});
-  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+  // a publishable key works as the bearer before a session exists, and a
+  // missing or undefined token must never be sent as "Bearer undefined"
+  const bearer = state.token && state.token !== 'undefined' ? state.token : KEY;
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
   const res = await fetch(`${API}${path}`, Object.assign({}, options, { headers }));
   const text = await res.text();
   let body = null;
@@ -39,6 +42,9 @@ async function signIn() {
   const saved = localStorage.getItem('warera_token');
   if (saved) { state.token = saved; return saved; }
   const body = await api('/auth/v1/signup', { method: 'POST', body: '{}' });
+  if (!body || !body.access_token) {
+    throw new Error('sign_in_failed: ' + JSON.stringify(body).slice(0, 120));
+  }
   state.token = body.access_token;
   localStorage.setItem('warera_token', state.token);
   if (body.refresh_token) localStorage.setItem('warera_refresh', body.refresh_token);
