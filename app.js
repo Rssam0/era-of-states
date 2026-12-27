@@ -97,6 +97,25 @@ function fail(e) {
     region_not_yours: 'المنطقة ليست تحت سيطرتك.',
     not_your_territory: 'المنطقة ليست لك.',
     regions_not_adjacent: 'المنطقتان غير متجاورتين.',
+    must_attack_from_your_territory: 'يجب أن تشنّ الهجوم من منطقة تحت سيطرتك.',
+    target_not_adjacent: 'الهدف لا يجاور منطقة الانطلاق.',
+    no_units: 'لا توجد وحدات.',
+    battle_exists: 'هناك معركة جارية على هذه المنطقة.',
+    not_in_region: 'الوحدة ليست في هذه المنطقة.',
+    invalid_amount: 'المبلغ غير صالح.',
+    not_enough_money: 'الرصيد لا يكفي.',
+    no_company: 'لا تملك شركة.',
+    already_in_party: 'أنت عضو في حزب بالفعل.',
+    not_in_party: 'لست عضواً في حزب.',
+    already_voted: 'صوّتت مسبقاً.',
+    no_such_item: 'هذا العنصر غير موجود.',
+    already_owned: 'تملك هذا العنصر.',
+    not_owned: 'لا تملك هذا العنصر.',
+    proposal_not_open: 'الاقتراح مغلق.',
+    cannot_act: 'لا تملك صلاحية هذا الإجراء.',
+    occupation_active: 'هذه المنطقة محتلة بالفعل.',
+    not_occupied: 'هذه المنطقة ليست محتلة.',
+    key_reused: 'تم تنفيذ هذا الأمر سابقاً.',
     battle_already_running: 'هناك معركة جارية على هذه المنطقة.',
     no_units_in_region: 'لا توجد وحدات في منطقة الانطلاق.',
     already_yours: 'المنطقة تحت سيطرتك بالفعل.',
@@ -520,7 +539,9 @@ function renderSheet(scroll) {
         <div class="kv"><div class="k">الدفاع</div><div class="v">${num(sel.defense_level)}</div></div>
       </div>
       <div class="actions"><button class="small-btn" data-action="deploy-here" data-id="${sel.id}">انشر وحدة</button>
-      <button class="small-btn" data-action="attack-from" data-id="${sel.id}">اهجم</button></div>
+      ${sel.mine ? '' : (sel.adjacent_mine && sel.adjacent_mine.length
+        ? `<button class="small-btn" data-action="attack-target" data-id="${sel.id}">اهجم على هذه المنطقة</button>`
+        : '<span class="tag warn">لا تجاور أي منطقة لك</span>')}</div>
     </div>` : ''}
     <div class="reg-list">${rows}</div>`;
   el.classList.add('open');
@@ -1022,6 +1043,13 @@ async function onAction(ev) {
         const unit = d.army.units[0];
         if (!unit) return toast('لا وحدات لديك.', true);
         return act('cmd_deploy_unit', { p_unit: unit.id, p_region: id, p_key: k }, 'تم النشر');
+      }
+      case 'attack-target': {
+        const reg = (state.countryMap ? state.countryMap.regions : []).find((r) => r.id === id);
+        const from = reg && reg.adjacent_mine && reg.adjacent_mine[0];
+        if (!from) return toast('لا توجد منطقة لك تجاور الهدف');
+        const k = 'attack:' + from + ':' + id;
+        return act('cmd_attack_region', { p_from_region: from, p_target_region: id, p_key: k }, 'بدأت المعركة');
       }
       case 'attack-from': {
         const target = d.world.regions.find((r) => !r.mine);
