@@ -167,7 +167,7 @@ function fail(e) {
 async function boot() {
   el('enter-btn').addEventListener('click', enter);
   el('logout').addEventListener('click', logout);
-  document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
   el('view').addEventListener('click', onAction);
 
   try {
@@ -206,6 +206,7 @@ function showEntry() {
   el('screen-entry').hidden = false;
   el('screen-game').hidden = true;
   el('tabs').hidden = true;
+  el('rail').hidden = true;
   el('logout').hidden = true;
 }
 
@@ -235,6 +236,7 @@ function showGame() {
   el('screen-entry').hidden = true;
   el('screen-game').hidden = false;
   el('tabs').hidden = false;
+  el('rail').hidden = false;
   el('logout').hidden = false;
   render();
 }
@@ -268,7 +270,7 @@ async function act(fn, args, okMsg) {
 /* -------------------------------------------------------------------- shell */
 function setTab(tab) {
   state.tab = tab;
-  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   render();
 }
 
@@ -277,8 +279,9 @@ function render() {
   if (!d) return;
   el('clock').textContent = time(d.server_time);
   el('status-strip').innerHTML = strip(d);
-  const views = { map: viewMap, company: viewCompany, market: viewMarket, army: viewArmy, politics: viewPolitics, diplomacy: viewDiplomacy, missions: viewMissions, profile: viewProfile };
+  const views = { map: viewMap, inventory: viewInventory, company: viewCompany, market: viewMarket, army: viewArmy, battles: viewBattles, politics: viewPolitics, party: viewParty, diplomacy: viewDiplomacy, missions: viewMissions, profile: viewProfile, shop: viewShop, news: viewNews, ranks: viewRanks, feed: viewFeed };
   el('view').innerHTML = (views[state.tab] || viewMap)(d);
+  el('view').classList.toggle('with-rail', state.tab !== 'map');
   if (state.tab === 'map') {
     const wrap = document.querySelector('.mapwrap');
     if (MAP && wrap && !wrap.contains(MAP.getContainer())) {
@@ -288,7 +291,7 @@ function render() {
       setTimeout(() => MAP.resize(), 30);
     }
   }
-  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
+  document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
 }
 
 function bar(label, value, max, cls) {
