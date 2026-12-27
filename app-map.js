@@ -1,7 +1,11 @@
 /* --------------------------------------------------------------------- map */
 let MAP = null, MAP_DATA = null, MAP_MARKERS = [], MAP_READY = false, MAP_REGIONS = null;
 
-function countryByCode(code) { return state.world ? state.world.countries.find((c) => c.code === code) : null; }
+function countryByCode(code) {
+  // the base map file labels Taiwan CN-TW; the country row is TW
+  const c = code === 'CN-TW' ? 'TW' : code;
+  return state.world ? state.world.countries.find((x) => x.code === c) : null;
+}
 function countryById(id) { return state.world ? state.world.countries.find((c) => c.id === id) : null; }
 function colourFor(code) {
   let h = 0;
@@ -65,6 +69,15 @@ async function initMap() {
   if (!el) return;
   const res = await fetch('data/world.json?v=3');
   MAP_DATA = await res.json();
+  // extra polygons kept in a second file: some countries carry no usable ISO code in the
+  // source dataset (France, Norway, Kosovo) or are too small for the simplified base file.
+  try {
+    const extra = await fetch('data/world-extra.json?v=1');
+    if (extra.ok) {
+      const more = await extra.json();
+      for (const f of more.features || []) MAP_DATA.features.push(f);
+    }
+  } catch (e) { console.warn('world-extra unavailable', e); }
   for (const f of MAP_DATA.features) {
     const polys = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates];
     let total = 0, bestA = -1, bestC = null;
