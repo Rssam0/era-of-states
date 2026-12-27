@@ -379,13 +379,30 @@ async function initMap() {
   const res = await fetch('data/world.json?v=3');
   MAP_DATA = await res.json();
   for (const f of MAP_DATA.features) {
-    const ring = f.geometry.coordinates[0][0];
-    let sx = 0, sy = 0;
-    for (const p of ring) { sx += p[0]; sy += p[1]; }
-    f.properties.cx = sx / ring.length; f.properties.cy = sy / ring.length;
-    let area = 0;
-    for (let i = 0; i < ring.length - 1; i++) area += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
-    f.properties.area = Math.abs(area) / 2;
+    const polys = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates];
+    let total = 0, bestA = -1, bestC = null;
+    for (const poly of polys) {
+      const ring = poly[0];
+      if (!ring || ring.length < 4) continue;
+      let a = 0, cx = 0, cy = 0;
+      for (let i = 0; i < ring.length - 1; i++) {
+        const x0 = ring[i][0], y0 = ring[i][1], x1 = ring[i + 1][0], y1 = ring[i + 1][1];
+        const cr = x0 * y1 - x1 * y0;
+        a += cr; cx += (x0 + x1) * cr; cy += (y0 + y1) * cr;
+      }
+      a = a / 2;
+      const abs = Math.abs(a);
+      total += abs;
+      if (abs > bestA && abs > 0) { bestA = abs; bestC = [cx / (6 * a), cy / (6 * a)]; }
+    }
+    if (!bestC) {
+      const ring = (polys[0] || [[]])[0] || [[0, 0]];
+      let sx = 0, sy = 0;
+      for (const q of ring) { sx += q[0]; sy += q[1]; }
+      bestC = [sx / (ring.length || 1), sy / (ring.length || 1)];
+    }
+    f.properties.cx = bestC[0]; f.properties.cy = bestC[1];
+    f.properties.area = total;
   }
   MAP = new maplibregl.Map({
     container: 'map',
