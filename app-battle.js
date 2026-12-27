@@ -89,7 +89,7 @@ async function onAction(ev) {
         return act('cmd_attack_region', { p_from_region: from, p_target_region: id, p_key: k }, 'بدأت المعركة');
       }
       case 'attack-from': {
-        const target = d.world.regions.find((r) => !r.mine);
+        const target = ((state.world && state.world.my_regions) || []).find((r) => !r.mine);
         if (!target) return toast('لا هدف متاح.', true);
         return act('cmd_attack_region', { p_from_region: id, p_target_region: target.id, p_key: k }, 'بدأت المعركة');
       }
