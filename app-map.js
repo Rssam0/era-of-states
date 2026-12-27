@@ -190,7 +190,7 @@ function refreshMarkers() {
     MAP_MARKERS.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([f.properties.cx, f.properties.cy]).addTo(MAP));
   }
   const own = state.world.mine ? state.world.countries.find((c) => c.id === state.world.mine) : null;
-  const r0 = state.data && state.data.world ? state.data.world.regions.find((r) => r.mine) : null;
+  const r0 = (state.world && state.world.my_regions) ? state.world.my_regions.find((r) => r.mine) : null;
   if (own && r0) {
     const el = document.createElement('button');
     el.className = 'map-label mine';
