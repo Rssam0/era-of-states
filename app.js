@@ -810,7 +810,7 @@ function proposalTitle(p) {
 /* --------------------------------------------------------------- diplomacy */
 function viewDiplomacy(d) {
   const dip = d.diplomacy;
-  const others = d.world.countries.filter((c) => c.id !== d.me.country_id);
+  const others = ((state.world && state.world.countries) || []).filter((c) => c.id !== d.me.country_id);
   return `
     <div class="card">
       <h2>الدبلوماسية</h2>
