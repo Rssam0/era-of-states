@@ -1,0 +1,155 @@
+/* ------------------------------------------------------------------ actions */
+function readInput(sel) {
+  const n = document.querySelector(sel);
+  return n ? n.value : null;
+}
+
+async function onAction(ev) {
+  const btn = ev.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+  const k = key();
+  const d = state.data;
+
+  try {
+    switch (action) {
+      case 'pick-region':
+        state.selection.region = id;
+        renderSheet();
+        return;
+      case 'map-zoom':
+        if (MAP) MAP[('zoom' + (id === 'in' ? 'In' : 'Out'))]({ duration: 300 });
+        return;
+      case 'map-world':
+        if (MAP) { MAP.flyTo({ center: [26, 20], zoom: 1.2, duration: 600 }); }
+        state.selection.country = null; state.countryMap = null;
+        if (MAP && MAP.getSource('regions')) { MAP.getSource('regions').setData(emptyFC()); }
+        renderSheet();
+        return;
+      case 'close-country':
+        state.selection.country = null; state.countryMap = null; state.selection.region = null;
+        if (MAP && MAP.getSource('regions')) { MAP.getSource('regions').setData(emptyFC()); }
+        renderSheet();
+        return;
+      case 'create-company':
+        return act('cmd_create_company', {
+          p_name: readInput('#cname') || 'شركة',
+          p_region: readInput('#cregion'),
+          p_product: readInput('#cproduct'),
+          p_key: k
+        }, 'أُنشئت الشركة');
+      case 'hire':
+        return act('cmd_hire_employee', { p_company: d.company.id, p_key: k }, 'تم التوظيف');
+      case 'set-wage':
+        return act('cmd_set_wage', { p_company: d.company.id, p_employee: id, p_wage: Number(readInput('#wage-input')), p_key: k }, 'تم تعديل الأجر');
+      case 'fund':
+        return act('cmd_fund_company', { p_company: d.company.id, p_amount: Number(readInput('#fund-amount')), p_key: k }, 'تم التمويل');
+      case 'withdraw':
+        return act('cmd_withdraw_company', { p_company: d.company.id, p_amount: Number(readInput('#fund-amount')), p_key: k }, 'تم السحب');
+      case 'upgrade-storage':
+        return act('cmd_upgrade_storage', { p_company: d.company.id, p_key: k }, 'تم توسيع المخزن');
+      case 'collect':
+        return act('cmd_collect_production', {
+          p_company: d.company.id,
+          p_resource: d.company.product_code,
+          p_qty: Number((d.company.storage.find((s) => s.code === d.company.product_code) || {}).quantity || 0),
+          p_key: k
+        }, 'تم الجمع');
+      case 'buy': {
+        const qty = Number(document.querySelector(`.qty-in[data-res="${id}"]`).value);
+        const price = Number(document.querySelector(`.price-in[data-res="${id}"]`).value);
+        return act('cmd_place_order', { p_resource: id, p_side: 'buy', p_price: price, p_qty: qty, p_key: k }, 'تم إرسال أمر الشراء');
+      }
+      case 'sell': {
+        const qty = Number(document.querySelector(`.qty-in[data-res="${id}"]`).value);
+        const price = Number(document.querySelector(`.price-in[data-res="${id}"]`).value);
+        return act('cmd_place_order', { p_resource: id, p_side: 'sell', p_price: price, p_qty: qty, p_key: k }, 'تم إرسال أمر البيع');
+      }
+      case 'cancel-order':
+        return act('cmd_cancel_order', { p_order: id, p_key: k }, 'أُلغي الأمر');
+      case 'buy-unit': {
+        const count = Number(document.querySelector(`.qty-in[data-unit="${id}"]`).value || 1);
+        return act('cmd_buy_unit', { p_unit_type: id, p_count: count, p_key: k }, 'تم الشراء');
+      }
+      case 'deploy-unit': {
+        const region = document.querySelector(`.region-pick[data-unit="${id}"]`).value;
+        return act('cmd_deploy_unit', { p_unit: id, p_region: region, p_key: k }, 'تم النشر');
+      }
+      case 'deploy-here': {
+        const unit = d.army.units[0];
+        if (!unit) return toast('لا وحدات لديك.', true);
+        return act('cmd_deploy_unit', { p_unit: unit.id, p_region: id, p_key: k }, 'تم النشر');
+      }
+      case 'attack-target': {
+        const reg = (state.countryMap ? state.countryMap.regions : []).find((r) => r.id === id);
+        const from = reg && reg.adjacent_mine && reg.adjacent_mine[0];
+        if (!from) return toast('لا توجد منطقة لك تجاور الهدف');
+        const k = 'attack:' + from + ':' + id;
+        return act('cmd_attack_region', { p_from_region: from, p_target_region: id, p_key: k }, 'بدأت المعركة');
+      }
+      case 'attack-from': {
+        const target = d.world.regions.find((r) => !r.mine);
+        if (!target) return toast('لا هدف متاح.', true);
+        return act('cmd_attack_region', { p_from_region: id, p_target_region: target.id, p_key: k }, 'بدأت المعركة');
+      }
+      case 'assault':
+        return act('cmd_battle_assault', { p_battle: id, p_key: k }, 'هجوم مسجّل');
+      case 'register-party':
+        return act('cmd_register_party', { p_name: readInput('#party-name') || 'حزب', p_key: k }, 'تأسس الحزب');
+      case 'join-party':
+        return act('cmd_join_party', { p_party: id, p_key: k }, 'انضممت');
+      case 'candidacy': {
+        const party = d.politics.my_party ? d.politics.my_party.id : null;
+        return act('cmd_file_candidacy', { p_election: id, p_party: party, p_key: k }, 'تم الترشح');
+      }
+      case 'vote':
+        return act('cmd_vote', { p_election: btn.dataset.election, p_candidate: id, p_key: k }, 'تم التصويت');
+      case 'vote-proposal':
+        return act('cmd_vote_proposal', { p_proposal: id, p_vote: btn.dataset.vote, p_key: k }, 'تم التصويت');
+      case 'propose': {
+        const gov = readInput('#gov-type');
+        if (gov) return act('cmd_propose', { p_type: 'government_type', p_payload: { government_type: gov }, p_key: k }, 'تم تقديم الاقتراح');
+        return act('cmd_propose', {
+          p_type: 'tax',
+          p_payload: { tax_type: readInput('#tax-type'), rate: Number(readInput('#tax-rate')) / 100 },
+          p_key: k
+        }, 'تم تقديم الاقتراح');
+      }
+      case 'propose-diplomacy':
+        return act('cmd_propose_diplomacy', { p_receiver: readInput('#dip-country'), p_type: readInput('#dip-type'), p_key: k }, 'أُرسل العرض');
+      case 'respond-diplomacy':
+        return act('cmd_respond_diplomacy', { p_proposal: id, p_accept: btn.dataset.accept === '1', p_key: k }, 'تم');
+      case 'break-relation':
+        return act('cmd_break_relation', { p_relation: id, p_key: k }, 'تم الفسخ');
+      case 'support-resistance':
+        return act('cmd_support_resistance', { p_occupation: id, p_amount: Number(readInput('#resist-amount')), p_key: k }, 'تم الدعم');
+      case 'start-uprising':
+        return act('cmd_start_uprising', { p_occupation: id, p_key: k }, 'بدأت الانتفاضة');
+      case 'claim-mission':
+        return act('cmd_claim_mission', { p_mission: id, p_key: k }, 'تم استلام المكافأة');
+      case 'buy-cosmetic':
+        return act('cmd_buy_cosmetic', { p_code: id, p_key: k }, 'تم الشراء');
+      case 'equip-cosmetic':
+        return act('cmd_equip_cosmetic', { p_code: id, p_key: k }, 'تم التفعيل');
+      case 'post-job':
+        return act('cmd_post_job', { p_company: d.company.id, p_wage: Number(readInput('#job-wage')), p_slots: 1, p_key: k }, 'نُشرت الوظيفة');
+      case 'post-manager':
+        return act('cmd_post_manager_listing', { p_company: d.company.id, p_salary: Number(readInput('#mgr-salary')), p_key: k }, 'نُشر طلب المدير');
+      case 'apply-job':
+        return act('cmd_apply_job', { p_listing: id, p_key: k }, 'تقدّمت للوظيفة');
+      case 'take-manager':
+        return act('cmd_take_manager_job', { p_listing: id, p_key: k }, 'قبلت الإدارة');
+      default:
+        return;
+    }
+  } catch (e) { fail(e); }
+}
+
+/* --------------------------------------------------------------------- boot */
+boot().catch((e) => {
+  console.error('boot failed', e);
+  const err = el('entry-error');
+  if (err) { err.textContent = 'تعذر بدء اللعبة: ' + e.message; err.hidden = false; }
+});
+setInterval(() => { if (state.token && state.data) refresh(); }, 20000);
