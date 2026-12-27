@@ -18,10 +18,9 @@ const state = { token: null, me: null, data: null, tab: 'map', busy: false, sele
 /* ---------------------------------------------------------------- transport */
 async function api(path, options = {}) {
   const headers = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, options.headers || {});
-  // a publishable key works as the bearer before a session exists, and a
-  // missing or undefined token must never be sent as "Bearer undefined"
-  const bearer = state.token && state.token !== 'undefined' ? state.token : KEY;
-  if (bearer) headers.Authorization = `Bearer ${bearer}`;
+  // only a real session JWT goes in Authorization. The publishable key is
+  // sent in apikey alone: GoTrue rejects it as a bearer ("Invalid API key").
+  if (state.token && state.token.startsWith('eyJ')) headers.Authorization = `Bearer ${state.token}`;
   const res = await fetch(`${API}${path}`, Object.assign({}, options, { headers }));
   const text = await res.text();
   let body = null;
@@ -40,7 +39,8 @@ async function signIn() {
   }
   if (state.token) return state.token;
   const saved = localStorage.getItem('warera_token');
-  if (saved) { state.token = saved; return saved; }
+  if (saved && saved.startsWith('eyJ')) { state.token = saved; return saved; }
+  localStorage.removeItem('warera_token');
   const body = await api('/auth/v1/signup', { method: 'POST', body: '{}' });
   if (!body || !body.access_token) {
     throw new Error('sign_in_failed: ' + JSON.stringify(body).slice(0, 120));
