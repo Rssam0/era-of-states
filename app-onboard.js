@@ -11,6 +11,11 @@ async function onboardEnsureRegions(d) {
   if (!cid) return;
   if (ONB_COUNTRY === cid && ONB_REGIONS && ONB_REGIONS.length) return;
   try {
+    if (state.world && state.world.my_regions && state.world.my_regions.length) {
+      ONB_REGIONS = state.world.my_regions.filter((r) => r.mine);
+      ONB_COUNTRY = cid;
+      return;
+    }
     const cm = await rpc('view_country_map', { p_country: cid });
     ONB_REGIONS = (cm.regions || []).filter((r) => r.mine);
     ONB_COUNTRY = cid;
