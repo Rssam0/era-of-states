@@ -2,7 +2,7 @@
 function viewCompany(d) {
   const c = d.company;
   if (!c) {
-    const regions = d.world.regions.filter((r) => r.mine);
+    const regions = (state.world && state.world.my_regions) || [];
     return `
     <p class="purpose">شركتك: ما تنتجه، ومن يعمل فيها، وكم تجمع من الإنتاج.</p><div class="card">
       <h2>أنشئ شركتك</h2>
@@ -158,7 +158,7 @@ function viewArmy(d) {
           <div class="sub">${esc(u.region_name)} · الصحة ${num(u.health)} · المعنويات ${num(u.morale)} · الإمداد ${num(u.supply)}</div>
           <div class="actions">
             <select class="region-pick" data-unit="${u.id}">
-              ${d.world.regions.filter((r) => r.mine).map((r) => `<option value="${r.id}">${esc(r.name_ar)}</option>`).join('')}
+              ${((state.world && state.world.my_regions) || []).filter((r) => r.mine).map((r) => `<option value="${r.id}">${esc(r.name_ar)}</option>`).join('')}
             </select>
             <button class="small-btn" data-action="deploy-unit" data-id="${u.id}">انشر</button>
           </div>
