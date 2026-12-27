@@ -27,6 +27,14 @@ async function api(path, options = {}) {
   try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
   if (!res.ok) {
     const msg = (body && (body.message || body.error_description || body.msg || body.error)) || `HTTP ${res.status}`;
+    // an expired anonymous session must not strand the player on the entry screen
+    if ((res.status === 401 || res.status === 403) && /jwt expired|invalid jwt|token is expired/i.test(msg) && !options._retried) {
+      localStorage.removeItem('warera_token');
+      localStorage.removeItem('warera_refresh');
+      state.token = null;
+      await signIn();
+      return api(path, Object.assign({}, options, { _retried: true }));
+    }
     throw new Error(msg);
   }
   return body;
