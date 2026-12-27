@@ -239,6 +239,7 @@ function showGame() {
   el('rail').hidden = false;
   el('logout').hidden = false;
   render();
+  onboardSync().then(() => onboardRender(state.data));
 }
 
 /* ------------------------------------------------------------------ refresh */
@@ -246,6 +247,7 @@ async function refresh() {
   if (!state.token || state.busy) return;
   try {
     state.data = await rpc('view_state');
+    await onboardSync();
     render();
   } catch (e) {
     if (String(e.message).includes('no_player')) showEntry();
@@ -292,6 +294,7 @@ function render() {
     }
   }
   document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
+  if (typeof onboardRender === 'function') onboardRender(state.data);
 }
 
 function bar(label, value, max, cls) {
