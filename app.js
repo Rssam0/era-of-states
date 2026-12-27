@@ -302,7 +302,6 @@ function strip(d) {
     ${bar('صحة', st.health || 0, 100, 'hp')}
     ${bar('طاقة', st.energy || 0, 100, 'en')}
     ${bar('جوع', st.hunger || 0, 100, 'hg')}
-    ${bar('معنويات', st.morale || 0, 100, 'mo')}
   </div>` + `
     <span class="chip">المستوى <b>${num(d.me.level)}</b></span>
     <span class="chip">الرصيد <b>${num(d.me.wallet)}</b></span>
