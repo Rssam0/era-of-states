@@ -33,8 +33,8 @@ async function api(path, options = {}) {
       localStorage.removeItem('warera_token');
       localStorage.removeItem('warera_refresh');
       state.token = null;
-      await signIn();
-      return api(path, Object.assign({}, options, { _retried: true }));
+      showEntry();
+      throw new Error('session_expired');
     }
     throw new Error(msg);
   }
@@ -42,22 +42,57 @@ async function api(path, options = {}) {
 }
 
 async function signIn() {
-  if (CFG.mode === 'dev') {
-    const demo = new URLSearchParams(location.search).get('demo');
-    if (demo) { state.token = demo; return demo; }
-  }
+  // a saved session is reused; otherwise the player signs in with email and password
   if (state.token) return state.token;
   const saved = localStorage.getItem('warera_token');
   if (saved && saved.startsWith('eyJ')) { state.token = saved; return saved; }
-  localStorage.removeItem('warera_token');
-  const body = await api('/auth/v1/signup', { method: 'POST', body: '{}' });
-  if (!body || !body.access_token) {
-    throw new Error('sign_in_failed: ' + JSON.stringify(body).slice(0, 120));
-  }
+  throw new Error('not_authenticated');
+}
+
+function saveSession(body) {
   state.token = body.access_token;
   localStorage.setItem('warera_token', state.token);
   if (body.refresh_token) localStorage.setItem('warera_refresh', body.refresh_token);
-  return state.token;
+}
+
+async function authCall(path, payload) {
+  const res = await fetch(`${API}${path}`, {
+    method: 'POST',
+    headers: { apikey: KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const text = await res.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+  if (!res.ok) {
+    throw new Error((body && (body.msg || body.error_description || body.error || body.message)) || `HTTP ${res.status}`);
+  }
+  return body;
+}
+
+async function signUpEmail(email, password) {
+  const body = await authCall('/auth/v1/signup', { email, password });
+  if (body && body.access_token) saveSession(body);
+  return body;
+}
+
+async function signInEmail(email, password) {
+  const body = await authCall('/auth/v1/token?grant_type=password', { email, password });
+  if (!body || !body.access_token) throw new Error('sign_in_failed');
+  saveSession(body);
+  return body;
+}
+
+async function afterAuth() {
+  try {
+    const data = await rpc('view_state');
+    state.data = data;
+    showGame();
+  } catch (e) {
+    if (String(e.message).includes('no_player') || String(e.message).includes('not_authenticated')) {
+      showCharacter();
+    } else { fail(e); }
+  }
 }
 
 async function rpc(fn, args = {}) {
@@ -166,6 +201,9 @@ function fail(e) {
 /* -------------------------------------------------------------------- entry */
 async function boot() {
   el('enter-btn').addEventListener('click', enter);
+  el('signin-btn').addEventListener('click', doSignIn);
+  el('signup-btn').addEventListener('click', doSignUp);
+  el('claim-btn').addEventListener('click', claimCharacter);
   el('logout').addEventListener('click', logout);
   document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
   el('view').addEventListener('click', onAction);
@@ -208,7 +246,19 @@ function showEntry() {
   el('tabs').hidden = true;
   el('rail').hidden = true;
   el('logout').hidden = true;
+  if (el('auth-card')) el('auth-card').hidden = false;
+  if (el('character-card')) el('character-card').hidden = true;
 }
+function showCharacter() {
+  el('screen-entry').hidden = false;
+  el('screen-game').hidden = true;
+  el('tabs').hidden = true;
+  el('rail').hidden = true;
+  el('logout').hidden = false;
+  el('auth-card').hidden = true;
+  el('character-card').hidden = false;
+}
+
 
 async function enter() {
   const name = el('username').value.trim();
@@ -216,12 +266,50 @@ async function enter() {
   err.hidden = true;
   if (name.length < 2) { err.textContent = 'اكتب اسماً من حرفين على الأقل.'; err.hidden = false; return; }
   try {
-    await signIn();
     await rpc('cmd_register', { p_username: name });
-    const data = await rpc('view_state');
-    state.data = data;
-    showGame();
+    await afterAuth();
   } catch (e) { fail(e); }
+}
+
+async function claimCharacter() {
+  const name = el('claim-name').value.trim();
+  const code = el('claim-code').value.trim();
+  const err = el('entry-error');
+  err.hidden = true;
+  if (!name || !code) { err.textContent = 'اكتب اسم القائد ورمز الاستعادة.'; err.hidden = false; return; }
+  try {
+    await rpc('cmd_claim_player', { p_username: name, p_code: code });
+    await afterAuth();
+  } catch (e) { fail(e); }
+}
+
+async function doSignIn() {
+  const email = el('email').value.trim();
+  const password = el('password').value;
+  const err = el('entry-error');
+  err.hidden = true;
+  try {
+    await signInEmail(email, password);
+    await afterAuth();
+  } catch (e) {
+    err.textContent = 'تعذر الدخول: ' + e.message;
+    err.hidden = false;
+  }
+}
+
+async function doSignUp() {
+  const email = el('email').value.trim();
+  const password = el('password').value;
+  const err = el('entry-error');
+  err.hidden = true;
+  try {
+    const body = await signUpEmail(email, password);
+    if (body && body.access_token) { await afterAuth(); }
+    else { err.textContent = 'أرسلنا رسالة تأكيد إلى بريدك. أكّدها ثم ادخل.'; err.hidden = false; }
+  } catch (e) {
+    err.textContent = 'تعذر إنشاء الحساب: ' + e.message;
+    err.hidden = false;
+  }
 }
 
 function logout() {
