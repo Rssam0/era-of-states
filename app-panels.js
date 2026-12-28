@@ -150,6 +150,36 @@ function weaponArt(code) {
   </svg>`;
 }
 
+
+function viewSkills() {
+  const sk = state.skills;
+  if (!sk) return '';
+  const rows = sk.skills || [];
+  const econ = rows.filter((x) => x.kind === 'economic');
+  const war = rows.filter((x) => x.kind === 'war');
+  const row = (x) => `
+    <div class="item">
+      <div class="title">${esc(x.name_ar)} <span class="sub">مستوى ${num(x.level)}/${num(x.max_level)}</span></div>
+      <div class="sub">${esc(x.description_ar)}</div>
+      <div class="sub">الآن ${num(x.value)}${esc(x.unit_ar || '')}${x.next_value != null ? ` · التالي ${num(x.next_value)}${esc(x.unit_ar || '')}` : ' · أعلى مستوى'}</div>
+      <div class="actions">
+        ${x.locked
+          ? `<span class="sub">يُفتح عند المستوى ${num(x.unlock_level)}</span>`
+          : (x.next_cost == null
+            ? '<span class="sub">مكتمل</span>'
+            : `<button class="small-btn" data-action="skill-upgrade" data-id="${x.code}" ${x.affordable ? '' : 'disabled'}>ارفع · ${num(x.next_cost)} نقطة</button>`)}
+      </div>
+    </div>`;
+  return `<div class="card">
+    <h2>المهارات</h2>
+    <div class="sub">نقاطك: ${num(sk.points)} من ${num(sk.points_earned)} · تُصرف ${num(sk.points_spent)} · كل مستوى لاعب يمنحك ٤ نقاط</div>
+    <h3 class="sec">اقتصادية</h3>
+    <div class="list">${econ.map(row).join('')}</div>
+    <h3 class="sec">حربية</h3>
+    <div class="list">${war.map(row).join('')}</div>
+  </div>`;
+}
+
 function viewWeapons() {
   const a = state.arsenal;
   if (!a) return '';
@@ -413,6 +443,7 @@ function viewProfile(d) {
       </div>
     </div>
 
+    ${viewSkills()}
     <div class="card">
       <h2>السجل المالي</h2>
       ${d.ledger.length ? d.ledger.map((l) => `<div class="row"><span class="label">${ledgerLabel(l.reference_type)} · ${l.wallet === 'player' ? 'شخصي' : 'شركة'}</span><span class="value" style="color:${Number(l.amount) >= 0 ? '#9fd3ad' : '#f0a6a2'}">${num(l.amount)}</span></div>`).join('') : '<p class="empty">لا حركات.</p>'}
