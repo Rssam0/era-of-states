@@ -60,7 +60,9 @@ body { overflow-x: hidden; }
 .hud .chip { padding: 4px 9px; gap: 5px; }
 .hud .chip b { font-size: 12px; }
 .hud .chip.stat { color: var(--muted); }
-.flag-sm { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; display: block; }
+.flag-sm { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; display: inline-block; vertical-align: -2px; }
+.chip .flag-sm { display: block; }
+.sub .flag-sm, h2 .flag-sm { margin-left: 6px; vertical-align: -1px; }
 
 /* ------------------------------------------------------------------ hero */
 .hero { padding: 12px 4px 6px; }
