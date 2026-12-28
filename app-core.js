@@ -206,6 +206,8 @@ async function boot() {
   el('claim-btn').addEventListener('click', claimCharacter);
   el('logout').addEventListener('click', logout);
   document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  decorate(el('rail'));
+  decorate(el('tabs'));
   el('view').addEventListener('click', onAction);
   document.addEventListener('click', (ev) => {
     if (ev.target.closest && ev.target.closest('.avatar-chip')) setTab('profile');
@@ -400,6 +402,8 @@ function render() {
   const views = { map: viewMap, inventory: viewInventory, company: viewCompany, market: viewMarket, army: viewArmy, battles: viewBattles, politics: viewPolitics, party: viewParty, diplomacy: viewDiplomacy, missions: viewMissions, profile: viewProfile, shop: viewShop, news: viewNews, ranks: viewRanks, feed: viewFeed };
   el('view').innerHTML = (views[state.tab] || viewMap)(d);
   el('view').classList.toggle('with-rail', state.tab !== 'map');
+  decorate(el('view'));
+  decorate(el('status-strip'));
   if (state.tab === 'map') {
     const wrap = document.querySelector('.mapwrap');
     if (MAP && wrap && !wrap.contains(MAP.getContainer())) {
@@ -415,7 +419,8 @@ function render() {
 
 function bar(label, value, max, cls) {
   const pct = Math.max(0, Math.min(100, Math.round((value / (max || 1)) * 100)));
-  return `<div class="hbar"><span class="hl">${label}</span><span class="ht"><i class="${cls}" style="width:${pct}%"></i></span><span class="hv">${num(value)}</span></div>`;
+  const statIcon = { 'صحة': 'heart', 'طاقة': 'bolt', 'جوع': 'wheat' }[label] || '';
+  return `<div class="hbar"><span class="hl">${statIcon ? icon(statIcon) : ''}${label}</span><span class="ht"><i class="${cls}" style="width:${pct}%"></i></span><span class="hv">${num(value)}</span></div>`;
 }
 
 function avatarChip(me) {
@@ -437,15 +442,72 @@ function avatarChip(me) {
     </button>`;
 }
 
+const ICON_PATHS = {
+  level: '<path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6"/>',
+  coin: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  flag: '<path d="M6 21V4"/><path d="M6 5h10l-2 3 2 3H6"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  safe: '<path d="M4 9h16v10H4z"/><path d="M8 9V6h8v3"/><circle cx="12" cy="14" r="2"/>',
+  heart: '<path d="M12 20s-7-4.4-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.6-7 9-7 9z"/>',
+  bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  wheat: '<path d="M12 21V9"/><path d="M12 9c0-3 2-5 4-5 0 3-2 5-4 5z"/><path d="M12 9c0-3-2-5-4-5 0 3 2 5 4 5z"/><path d="M12 15c0-3 2-5 4-5 0 3-2 5-4 5z"/><path d="M12 15c0-3-2-5-4-5 0 3 2 5 4 5z"/>',
+  bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+  news: '<path d="M4 5h12v14H4z"/><path d="M16 9h4v8a2 2 0 01-2 2h-2z"/><path d="M7 9h6M7 12h6M7 15h4"/>',
+  bank: '<path d="M4 20h16"/><path d="M5 20V10l7-5 7 5v10"/><path d="M9 20v-6h6v6"/>',
+  party: '<path d="M6 21V4"/><path d="M6 5h11l-2 4 2 4H6"/>',
+  trophy: '<path d="M8 4h8v4a4 4 0 01-8 0z"/><path d="M8 6H5v2a3 3 0 003 3"/><path d="M16 6h3v2a3 3 0 01-3 3"/><path d="M12 12v4"/><path d="M9 20h6l-1-4h-4z"/>',
+  calendar: '<path d="M4 6h16v14H4z"/><path d="M4 10h16"/><path d="M8 3v4M16 3v4"/>',
+  feed: '<path d="M5 6h14M5 12h14M5 18h9"/>',
+  chart: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 17V11"/><path d="M13 17V7"/><path d="M18 17v-4"/>',
+  cart: '<path d="M3 5h3l2 10h9l2-7H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+  tag: '<path d="M12 3H5v7l9 9 7-7z"/><circle cx="8.5" cy="6.5" r="1.2"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0"/><path d="M16 6a3 3 0 010 6"/><path d="M17 20a6 6 0 00-2-4.5"/>',
+  check: '<path d="M5 13l4 4 10-10"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  gavel: '<path d="M4 20h8"/><path d="M9 15l6-6"/><path d="M12 4l4 4"/><path d="M15 7l4 4"/><path d="M10 10l4 4"/>',
+  vote: '<path d="M5 14l3 6h8l3-6"/><path d="M8 14h8V9H8z"/><path d="M10 6h4v3h-4z"/>',
+  megaphone: '<path d="M4 10v4l10 4V6z"/><path d="M14 8h4a2 2 0 010 4h-4"/><path d="M6 15v4"/>',
+  sword: '<path d="M18 4l-9 9"/><path d="M14 4h4v4"/><path d="M7 13l4 4"/><path d="M4 17l3 3"/>',
+  shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>',
+  star: '<path d="M12 4l2.4 5 5.6.8-4 4 1 5.6-5-2.8-5 2.8 1-5.6-4-4 5.6-.8z"/>',
+  up: '<path d="M12 19V6"/><path d="M6 12l6-6 6 6"/>',
+  down: '<path d="M12 5v13"/><path d="M6 12l6 6 6-6"/>',
+  box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4"/><path d="M12 12v8"/>',
+  hand: '<path d="M8 12V6a1.6 1.6 0 013.2 0v5"/><path d="M11.2 11V5a1.6 1.6 0 013.2 0v6"/><path d="M14.4 11V7a1.6 1.6 0 013.2 0v8a6 6 0 01-6 6h-1a5 5 0 01-4.5-2.8L4 14.5a1.7 1.7 0 012.7-2l1.3 1.5"/>',
+  hammer: '<path d="M4 20l7-7"/><path d="M11 6l4-2 5 5-2 4z"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/>',
+  truck: '<path d="M3 7h10v9H3z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>'
+};
+
 function icon(name) {
-  const paths = {
-    level: '<path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6"/>',
-    coin: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
-    flag: '<path d="M6 21V4"/><path d="M6 5h10l-2 3 2 3H6"/>',
-    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
-    safe: '<path d="M4 9h16v10H4z"/><path d="M8 9V6h8v3"/><circle cx="12" cy="14" r="2"/>'
-  };
-  return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] || ''}</svg>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
+}
+
+// gold line icons on buttons and stat labels, only where the word has an obvious picture
+const LABEL_ICONS = [
+  [/^صحة/, 'heart'], [/^طاقة/, 'bolt'], [/^جوع/, 'wheat'],
+  [/^شراء|^اشترِ/, 'cart'], [/^بيع/, 'tag'], [/^إلغاء/, 'x'],
+  [/^انضم|^وظّف|^تقدّم|^اقبل|^اطلب/, 'users'], [/^حوّل|^اسحب|^اجمع/, 'coin'],
+  [/^وسّع/, 'box'], [/^أنشئ|^أسّس/, 'hammer'], [/^صوّت/, 'vote'],
+  [/^ترشّح|^قدّم الاقتراح/, 'gavel'], [/^نعم/, 'check'], [/^لا$/, 'x'],
+  [/^انشر/, 'megaphone'], [/^أرسل العرض|^فسخ|^رفض/, 'doc'],
+  [/^أعلن/, 'flag'], [/^ادعم/, 'hand'], [/^استلم/, 'star'],
+  [/^التقدّم/, 'chart'], [/^المتجر/, 'bag'], [/^الأخبار/, 'news'],
+  [/^الدولة/, 'bank'], [/^الحزب/, 'party'], [/^التصنيفات/, 'trophy'],
+  [/^الأحداث/, 'calendar'], [/^الموجز/, 'feed'],
+  [/^المخزون/, 'box'], [/^الوحدة/, 'shield'], [/^المعارك/, 'sword'],
+  [/^السوق/, 'chart'], [/^الشركات/, 'bank']
+];
+
+function decorate(root) {
+  if (!root) return;
+  root.querySelectorAll('button').forEach((b) => {
+    if (b.dataset.iconDone || b.querySelector('svg')) return;
+    const t = (b.textContent || '').trim();
+    const hit = LABEL_ICONS.find(([re]) => re.test(t));
+    b.dataset.iconDone = '1';
+    if (hit) b.insertAdjacentHTML('afterbegin', icon(hit[1]));
+  });
 }
 
 function strip(d) {
