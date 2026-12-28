@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f1114">
 <title>عصر الحرب</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div id="app" class="app">
@@ -29,13 +29,13 @@
       <p class="lede">اقتصاد، سياسة، وجيوش على خريطة واحدة دائمة. كل ما تراه هنا يحسبه الخادم، والمتصفح يعرضه فقط.</p>
     </div>
     <div class="card" id="auth-card">
-      <label for="email">البريد الإلكتروني</label>
-      <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label for="email">البريد الإلكتروني أو اسم القائد</label>
+      <input id="email" type="text" autocomplete="username" placeholder="you@example.com أو اسم القائد">
       <label for="password">كلمة المرور</label>
       <input id="password" type="password" autocomplete="current-password" placeholder="٨ أحرف على الأقل">
       <button id="signin-btn" class="primary-btn">دخول</button>
       <button id="signup-btn" class="ghost-btn">إنشاء حساب</button>
-      <p class="hint">إنشاء حساب يرسل رسالة تأكيد إلى بريدك. أكّدها ثم ادخل، وستبقى جلستك محفوظة على جهازك.</p>
+      <p class="hint">ادخل ببريدك أو باسم قائدك مع كلمة المرور. إنشاء حساب يحتاج بريداً، ويصلك عليه رابط تأكيد، وستبقى جلستك محفوظة على جهازك.</p>
     </div>
 
     <div class="card" id="character-card" hidden>
@@ -87,11 +87,11 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="config.js?v=19"></script>
-<script src="app-core.js?v=19"></script>
-<script src="app-map.js?v=19"></script>
-<script src="app-panels.js?v=19"></script>
-<script src="app-battle.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="app-core.js?v=20"></script>
+<script src="app-map.js?v=20"></script>
+<script src="app-panels.js?v=20"></script>
+<script src="app-battle.js?v=20"></script>
 <script src="app-onboard.js?v=1"></script>
 </body>
 </html>
