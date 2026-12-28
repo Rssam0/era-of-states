@@ -206,8 +206,9 @@ async function boot() {
   el('claim-btn').addEventListener('click', claimCharacter);
   el('logout').addEventListener('click', logout);
   document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-  decorate(el('rail'));
-  decorate(el('tabs'));
+  decorateNav(el('rail'));
+  decorateNav(el('tabs'));
+  wireTips();
   el('view').addEventListener('click', onAction);
   document.addEventListener('click', (ev) => {
     if (ev.target.closest && ev.target.closest('.avatar-chip')) setTab('profile');
@@ -439,7 +440,7 @@ function avatarChip(me) {
   const prog = Math.max(0, Math.min(1, (Number(me.xp || 0) - lo) / span));
   const C = 2 * Math.PI * 17;
   const initial = String(me.username || '؟').trim().charAt(0) || '؟';
-  return `<button class="avatar-chip" type="button" aria-label="ملفك، المستوى ${num(me.level)}">
+  return `<button class="avatar-chip" type="button" data-tip="level" aria-label="ملفك، المستوى ${num(me.level)}">
       <span class="av-ring">
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <circle class="track" cx="20" cy="20" r="17"></circle>
@@ -508,6 +509,30 @@ const LABEL_ICONS = [
   [/^السوق/, 'chart'], [/^الشركات/, 'bank']
 ];
 
+
+const NAV_TIPS = {
+  'التقدّم': 'profile', 'المتجر': 'shop', 'الأخبار': 'news', 'الدولة': 'countrytab',
+  'الحزب': 'party', 'التصنيفات': 'ranks', 'الأحداث': 'missions', 'الموجز': 'feed',
+  'المخزون': 'inventory', 'الوحدة': 'army', 'المعارك': 'battles', 'السوق': 'market',
+  'الشركات': 'company'
+};
+
+function decorateNav(root) {
+  if (!root) return;
+  root.querySelectorAll('button').forEach((b) => {
+    const label = (b.dataset.label || b.textContent || '').trim();
+    const key = NAV_TIPS[label];
+    if (!key) return;
+    b.dataset.label = label;
+    b.dataset.tip = key;
+    if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', icon(key));
+    const emoji = b.querySelector('b');
+    if (emoji) emoji.remove();
+    const span = b.querySelector('span');
+    if (span) span.classList.add('lbl');
+  });
+}
+
 function decorate(root) {
   if (!root) return;
   root.querySelectorAll('button').forEach((b) => {
@@ -517,6 +542,79 @@ function decorate(root) {
     b.dataset.iconDone = '1';
     if (hit) b.insertAdjacentHTML('afterbegin', icon(hit[1]));
   });
+}
+
+
+const TIPS = {
+  health: ['الصحة', 'تنقص في المعارك وتعود مع الوقت. في هذه النسخة القيمة ثابتة ١٠٠ ولم تُربط بالقتال بعد.'],
+  energy: ['الطاقة', 'تُستهلك مع الأعمال والهجمات وتتجدد مع الوقت. في هذه النسخة القيمة ثابتة ١٠٠ ولم تُربط بعد.'],
+  hunger: ['الجوع', 'ينخفض كل ساعة ويُرفع بالأكل من السوق. في هذه النسخة القيمة ثابتة ١٠٠ ولم تُربط بعد.'],
+  balance: ['الرصيد', 'مالك الشخصي: يأتي من الأجور والبيع والإنتاج، ويُصرف على الشراء والأجور والرسوم.'],
+  country: ['الدولة', 'الدولة التي تحمل جنسيتها: تدفع ضرائبها وتصوّت في انتخاباتها وتخدم في جيشها.'],
+  tick: ['الدورة الساعية', 'كل ساعة يحسب الخادم الإنتاج والأجور والضرائب. الوقت هو آخر دورة نُفذت، والرقم الأخضر ما وصل إليك فيها.'],
+  level: ['المستوى', 'يرتفع بالخبرة. الحلقة حول الصورة تُظهر تقدّمك إلى المستوى التالي.'],
+  xp: ['الخبرة', 'تُجمع من المهام اليومية والأسبوعية، وهي وحدها التي ترفع مستواك.'],
+  profile: ['التقدّم', 'ملفك: رتبتك العسكرية ومستواك وأموالك وما تملكه.'],
+  shop: ['المتجر', 'مظاهر تجميلية فقط، لا تعطي أفضلية في اللعب.'],
+  news: ['الأخبار', 'آخر ما يجري في العالم.'],
+  countrytab: ['الدولة', 'نظام الحكم والرئيس والانتخابات والضرائب.'],
+  party: ['الحزب', 'الأحزاب ومقاعدها، والانضمام أو التأسيس.'],
+  ranks: ['التصنيفات', 'ترتيب القادة والدول في العالم.'],
+  missions: ['الأحداث', 'المهام اليومية والأسبوعية ومكافآتها.'],
+  feed: ['الموجز', 'سجل ما حدث في العالم.'],
+  inventory: ['المخزون', 'الموارد التي تملكها في مخزنك.'],
+  army: ['الوحدة', 'وحدتك العسكرية وحالتها وموقعها.'],
+  battles: ['المعارك', 'المعارك الجارية والمنتهية.'],
+  market: ['السوق', 'بيع وشراء الموارد بين القادة.'],
+  company: ['الشركات', 'شركتك وعمالها وإنتاجها وخزينتها.']
+};
+
+function showTip(target) {
+  const key = target.dataset.tip;
+  const t = TIPS[key];
+  if (!t) return;
+  let tip = document.getElementById('tip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'tip';
+    tip.className = 'tip';
+    tip.hidden = true;
+    document.body.appendChild(tip);
+  }
+  tip.innerHTML = `<b>${esc(t[0])}</b><span>${esc(t[1])}</span>`;
+  tip.hidden = false;
+  const r = target.getBoundingClientRect();
+  const w = Math.min(240, Math.max(160, window.innerWidth - 24));
+  tip.style.maxWidth = w + 'px';
+  const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+  const top = r.bottom + 8 + 90 > window.innerHeight ? Math.max(8, r.top - 96) : r.bottom + 8;
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+  tip.style.width = w + 'px';
+}
+
+function hideTip() {
+  const tip = document.getElementById('tip');
+  if (tip) tip.hidden = true;
+}
+
+function wireTips() {
+  let timer = null;
+  let fired = false;
+  document.addEventListener('pointerdown', (ev) => {
+    const target = ev.target.closest && ev.target.closest('[data-tip]');
+    if (!target) return;
+    fired = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { fired = true; showTip(target); }, 450);
+  }, { passive: true });
+  ['pointerup', 'pointercancel', 'pointerleave', 'scroll'].forEach((name) => {
+    document.addEventListener(name, () => { clearTimeout(timer); setTimeout(hideTip, 2600); }, { passive: true });
+  });
+  document.addEventListener('click', (ev) => {
+    if (fired) { ev.preventDefault(); ev.stopPropagation(); fired = false; }
+    hideTip();
+  }, true);
 }
 
 function countryFlag(d, id) {
@@ -530,15 +628,15 @@ function hud(d) {
   const me = d.me || {};
   const st = me.stats || {};
   return `${avatarChip(me)}
-    <span class="chip">${icon('coin')}<b>${num(me.wallet)}</b></span>
-    <span class="chip">${countryFlag(d, me.country_id)}</span>
-    <span class="chip stat">${icon('heart')}<b>${num(st.health || 0)}</b></span>
-    <span class="chip stat">${icon('bolt')}<b>${num(st.energy || 0)}</b></span>
-    <span class="chip stat">${icon('wheat')}<b>${num(st.hunger || 0)}</b></span>`;
+    <span class="chip" data-tip="balance">${icon('coin')}<b>${num(me.wallet)}</b></span>
+    <span class="chip" data-tip="country">${countryFlag(d, me.country_id)}</span>
+    <span class="chip stat" data-tip="health">${icon('heart')}<b>${num(st.health || 0)}</b></span>
+    <span class="chip stat" data-tip="energy">${icon('bolt')}<b>${num(st.energy || 0)}</b></span>
+    <span class="chip stat" data-tip="hunger">${icon('wheat')}<b>${num(st.hunger || 0)}</b></span>`;
 }
 
 function strip(d) {
   const c = d.company;
   return `${c ? `<span class="chip">${icon('safe')}خزينة الشركة <b>${num(c.treasury)}</b></span>` : ''}
-    <span class="chip">${icon('clock')}آخر دورة ساعية <b>${time(d.ticks.last_hourly)}</b>${(state.hourly && state.hourly.income != null) ? `<span class="chip-sep">·</span><b class="pos">+${num(state.hourly.income)}</b>` : ''}</span>`;
+    <span class="chip" data-tip="tick">${icon('clock')}آخر دورة ساعية <b>${time(d.ticks.last_hourly)}</b>${(state.hourly && state.hourly.income != null) ? `<span class="chip-sep">·</span><b class="pos">+${num(state.hourly.income)}</b>` : ''}</span>`;
 }
