@@ -483,3 +483,12 @@ button[disabled] { opacity: .45; cursor: not-allowed; }
 .wart-wrap { float: left; margin: 0 8px 4px 0; }
 .wart { width: 64px; height: 34px; display: block; }
 h3.sec { margin: 14px 0 6px; font-size: 13px; color: var(--sand); font-weight: 700; }
+
+/* pre-battle ammunition check */
+.checker { position: fixed; inset: 0; background: rgba(6,8,11,.74); display: flex; align-items: flex-end; z-index: 60; padding: 10px; }
+.checker-box { background: #12161c; border: 1px solid var(--line); border-radius: 16px; padding: 14px; width: 100%; max-height: 86vh; overflow-y: auto; }
+.checker-actions { display: flex; gap: 8px; margin-top: 12px; }
+.checker-actions .primary-btn { flex: 1; }
+.warn-list, .block-list { margin: 10px 0 0; padding-inline-start: 18px; font-size: 12.5px; line-height: 1.7; }
+.warn-list li { color: #e0b45c; }
+.block-list li { color: #e06c6c; }

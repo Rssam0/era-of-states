@@ -180,26 +180,59 @@ function viewSkills() {
   </div>`;
 }
 
+function combatStats() {
+  const c = state.combat;
+  if (!c) return '';
+  const w = c.weapon;
+  return `<div class="card">
+    <h2>القتال</h2>
+    <p class="hint">كل رقم هنا من الخادم: الصحة في المعركة من مهارة الصحة، والضرر من الهجوم والسلاح والذخيرة والرتبة.</p>
+    <div class="kv-grid">
+      <div class="kv"><div class="k">الصحة في المعركة</div><div class="v">${num(c.health)}</div></div>
+      <div class="kv"><div class="k">الهجوم</div><div class="v">${num(c.attack)}</div></div>
+      <div class="kv"><div class="k">الدقة</div><div class="v">${num(c.precision)}٪</div></div>
+      <div class="kv"><div class="k">فرصة الحرج</div><div class="v">${num(c.crit_chance)}٪</div></div>
+      <div class="kv"><div class="k">الدرع</div><div class="v">${num(c.armor)}</div></div>
+      <div class="kv"><div class="k">المراوغة</div><div class="v">${num(c.dodge)}٪</div></div>
+    </div>
+    <div class="sub">${w
+      ? `في يدك: ${esc(w.name_ar)} · الحالة ${num(w.condition)}٪ · ${c.loaded ? `مذخّر ${esc(ammoName(c.ammo_code))} (${num(c.ammo)})` : 'بلا ذخيرة، فالضربة ٤٠ فقط بلا حرج'}`
+      : 'لا سلاح في يدك، فالضربة ٤٠ فقط.'}</div>
+  </div>`;
+}
+
+function ammoName(code) {
+  return ({ light_ammo: 'ذخيرة خفيفة', ammo: 'ذخيرة', heavy_ammo: 'ذخيرة ثقيلة' })[code] || '';
+}
+
 function viewWeapons() {
-  const a = state.arsenal;
-  if (!a) return '';
+  const a = state.combat || {};
   const weapons = a.weapons || [];
-  const ammo = a.ammo || [];
+  const ammo = (state.arsenal && state.arsenal.ammo) || [];
+  const crates = a.crates || {};
   const ammoLine = ammo.length
     ? ammo.map((x) => `${esc(x.name_ar)} ${num(x.quantity)}`).join(' · ')
     : 'لا ذخيرة في المخزن';
   return `<div class="card">
     <h2>الأسلحة (${num(weapons.length)})</h2>
-    <p class="hint">السلاح يأتي من الصناديق والغنائم. لكل سلاح حالة تنقص مع كل ضربة، ويحتاج ذخيرته الخاصة ليطعن.</p>
+    <p class="hint">كل سلاح له حالة تنقص مع كل ضربة. السلاح المنكسر يبقى في مخزونك خردةً، ولا يُستخدم حتى تجهّز غيره.</p>
     <div class="sub">الذخيرة: ${ammoLine}</div>
     ${weapons.length ? `<div class="list">
       ${weapons.map((w) => `
         <div class="item">
           <div class="wart-wrap">${weaponArt(w.code)}</div>
-          <div class="title">${esc(w.name_ar)}</div>
-          <div class="sub">ضرر ${num(w.damage_min)}–${num(w.damage_max)} · الحالة ${num(w.condition)}٪${w.ammo_code ? ' · يحتاج ذخيرة' : ' · لا يحتاج ذخيرة'}</div>
+          <div class="title">${esc(w.name_ar)} ${w.equipped ? '<span class="tag good">في يدك</span>' : ''} ${w.broken ? '<span class="tag bad">منكسر</span>' : ''}</div>
+          <div class="sub">ضرر ${num(w.damage_min)}–${num(w.damage_max)} · حرج ${num(w.crit_min)}–${num(w.crit_max)}٪ · الحالة ${num(w.condition)}٪${w.ammo_code ? ' · يحتاج ' + esc(ammoName(w.ammo_code)) : ' · لا يحتاج ذخيرة'}</div>
+          ${(!w.equipped && !w.broken && w.condition > 0)
+            ? `<div class="actions"><button class="small-btn" data-action="equip-weapon" data-id="${w.id}">جهّزه</button></div>` : ''}
         </div>`).join('')}
     </div>` : '<p class="empty">لا سلاح بعد. الأسلحة تأتي من الصناديق والغنائم.</p>'}
+    <h3>الصناديق</h3>
+    <div class="row"><span class="label">صناديق عادية</span><span class="value">${num(crates.crate || 0)}</span>
+      ${Number(crates.crate || 0) > 0 ? `<button class="small-btn" data-action="open-crate" data-id="crate">افتح</button>` : ''}</div>
+    <div class="row"><span class="label">صناديق نخبوية</span><span class="value">${num(crates.elite_crate || 0)}</span>
+      ${Number(crates.elite_crate || 0) > 0 ? `<button class="small-btn" data-action="open-crate" data-id="elite_crate">افتح</button>` : ''}</div>
+    <p class="hint">الصندوق يفتح على سلاح باحتمال ٣٠٪، وإلا فرصاص خردة.</p>
   </div>`;
 }
 
@@ -221,6 +254,7 @@ function viewArmy(d) {
           </div>`).join('')}
       </div>
     </div>
+    ${combatStats()}
     ${viewWeapons()}
     <div class="card">
       <h2>وحداتي (${num(units.length)}/${num(d.army.max_units)})</h2>

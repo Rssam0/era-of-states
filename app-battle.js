@@ -1,3 +1,57 @@
+
+/* ------------------------------------------------- pre-battle ammunition check */
+const READY_WARN = {
+  no_weapon: 'لا سلاح في يدك: الضربة ستكون ٤٠ فقط بلا حرج.',
+  no_ammo: 'سلاحك بلا ذخيرة: الضربة ستكون ٤٠ فقط بلا حرج.',
+  weapon_worn: 'حالة سلاحك على وشك الانتهاء.',
+  low_health: 'صحتك منخفضة.'
+};
+const READY_BLOCK = {
+  regions_not_adjacent: 'المنطقتان غير متجاورتين.',
+  already_yours: 'المنطقة لك بالفعل.',
+  must_attack_from_your_territory: 'يجب أن تهجم من منطقة تسيطر عليها دولتك.',
+  battle_already_running: 'هناك معركة جارية على هذه المنطقة.',
+  no_units_in_region: 'لا وحدات لك في منطقة الهجوم.',
+  unknown_region: 'منطقة غير معروفة.'
+};
+
+function closeBattleCheck() {
+  const n = el('battle-check');
+  if (n) n.remove();
+}
+
+/* the sheet only displays what the server returned: readiness, damage range, warnings */
+function showBattleCheck(r, from, target) {
+  closeBattleCheck();
+  if (!r || !r.from_region) { toast('تعذر فحص المعركة', true); return; }
+  const w = r.weapon;
+  const p = r.per_hit || {};
+  const warn = (r.warnings || []).map((x) => `<li>${esc(READY_WARN[x] || x)}</li>`).join('');
+  const block = (r.blocks || []).map((x) => `<li>${esc(READY_BLOCK[x] || x)}</li>`).join('');
+  const div = document.createElement('div');
+  div.id = 'battle-check';
+  div.className = 'checker';
+  div.innerHTML = `<div class="checker-box">
+    <h2>قبل الهجوم</h2>
+    <div class="sub">${esc(r.from_region.name_ar)} ← ${esc(r.target_region.name_ar)}</div>
+    <div class="kv-grid" style="margin-top:10px;">
+      <div class="kv"><div class="k">السلاح</div><div class="v">${w ? esc(w.name_ar) : 'بلا سلاح'}</div></div>
+      <div class="kv"><div class="k">الذخيرة</div><div class="v">${r.loaded ? num(r.ammo) : 'لا شيء'}</div></div>
+      <div class="kv"><div class="k">ضربات متاحة</div><div class="v">${num(r.hits_left)}</div></div>
+      <div class="kv"><div class="k">صحتك</div><div class="v">${num(r.health)}</div></div>
+      <div class="kv"><div class="k">ضرر الضربة</div><div class="v">${num(p.min_damage)}–${num(p.max_damage)}</div></div>
+      <div class="kv"><div class="k">فرصة الإصابة</div><div class="v">${num(p.hit_chance)}٪</div></div>
+    </div>
+    ${warn ? `<ul class="warn-list">${warn}</ul>` : ''}
+    ${block ? `<ul class="block-list">${block}</ul>` : ''}
+    <div class="checker-actions">
+      <button class="ghost-btn" data-action="close-check">رجوع</button>
+      ${r.can_attack ? `<button class="primary-btn" data-action="attack-confirm" data-id="${target}" data-from="${from}">${(r.warnings || []).length ? 'اهجم مع ذلك' : 'اهجم'}</button>` : ''}
+    </div>
+  </div>`;
+  document.body.appendChild(div);
+}
+
 /* ------------------------------------------------------------------ actions */
 function readInput(sel) {
   const n = document.querySelector(sel);
@@ -87,9 +141,20 @@ async function onAction(ev) {
         const reg = (state.countryMap ? state.countryMap.regions : []).find((r) => r.id === id);
         const from = reg && reg.adjacent_mine && reg.adjacent_mine[0];
         if (!from) return toast('لا توجد منطقة لك تجاور الهدف');
-        const k = 'attack:' + from + ':' + id;
-        return act('cmd_attack_region', { p_from_region: from, p_target_region: id, p_key: k }, 'بدأت المعركة');
+        const ready = await rpc('view_battle_ready', { p_from_region: from, p_target_region: id });
+        return showBattleCheck(ready, from, id);
       }
+      case 'close-check':
+        return closeBattleCheck();
+      case 'attack-confirm': {
+        const from = btn.dataset.from;
+        closeBattleCheck();
+        return act('cmd_attack_region', { p_from_region: from, p_target_region: id, p_key: 'attack:' + from + ':' + id }, 'بدأت المعركة');
+      }
+      case 'equip-weapon':
+        return act('cmd_equip_weapon', { p_weapon: id, p_key: k }, 'جُهّز السلاح');
+      case 'open-crate':
+        return act('cmd_open_crate', { p_kind: id, p_key: k }, 'فُتح الصندوق');
       case 'attack-from': {
         const target = ((state.world && state.world.my_regions) || []).find((r) => !r.mine);
         if (!target) return toast('لا هدف متاح.', true);

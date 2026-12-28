@@ -14,7 +14,7 @@ const nf2 = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
 const df = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
 const dfTime = new Intl.DateTimeFormat('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
-const state = { token: null, me: null, data: null, tab: 'map', busy: false, selection: {}, world: null, countryMap: null, continent: 'الكل' };
+const state = { token: null, me: null, data: null, tab: 'map', busy: false, selection: {}, world: null, countryMap: null, continent: 'الكل', combat: null, myBattles: null };
 
 /* ---------------------------------------------------------------- transport */
 async function api(path, options = {}) {
@@ -371,6 +371,8 @@ async function loadSide() {
   try { state.arsenal = await rpc('view_my_arsenal'); } catch (e) { state.arsenal = null; }
   try { state.skills = await rpc('view_my_skills'); } catch (e) { state.skills = null; }
   try { state.hourly = await rpc('view_my_hourly_income'); } catch (e) { state.hourly = null; }
+  try { state.combat = await rpc('view_my_combat'); } catch (e) { state.combat = null; }
+  try { state.myBattles = await rpc('view_my_battles'); } catch (e) { state.myBattles = null; }
 }
 
 async function refresh() {
