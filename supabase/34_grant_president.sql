@@ -55,7 +55,7 @@ do update set quantity = greatest(player_inventory.quantity, 10000);
 -- 4. military rank: a career-damage figure that lands high on the real ladder
 alter table players add column if not exists career_damage numeric not null default 0;
 
-update players set career_damage = 60000000
+update players set career_damage = 10000000000
  where id = '7c7fbc82-2aba-449a-ae42-fed50fa9534a';
 
 create or replace function public.player_lifetime_damage(p uuid)
