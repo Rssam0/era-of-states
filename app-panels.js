@@ -132,6 +132,47 @@ function viewMarket(d) {
 }
 
 /* -------------------------------------------------------------------- army */
+
+/* weapon art: a silhouette drawn from the weapon's own shape */
+const WEAPON_PATHS = {
+  knife:  'M8 22 L30 6 L34 10 L14 26 Z M10 24 L6 28 L8 30 L12 26 Z',
+  pistol: 'M10 10 h26 v6 h-6 l-2 4 h-4 l-2 -4 h-6 z M30 16 h6 v3 h-6 z M14 16 h6 v10 h-4 z',
+  rifle:  'M4 16 h40 v5 h-40 z M44 14 h10 v4 h-10 z M16 21 h8 v6 h-8 z M26 21 h6 v3 h-6 z M10 21 l-4 6 h4 z',
+  sniper: 'M2 17 h48 v4 h-48 z M50 15 h12 v3 h-12 z M18 21 h6 v6 h-6 z M24 13 h12 v3 h-12 z M34 9 h4 v4 h-4 z',
+  tank:   'M6 20 h40 v8 h-40 z M12 14 h22 v6 h-22 z M46 18 h12 v4 h-12 z M14 28 h6 v3 h-6 z M32 28 h6 v3 h-6 z',
+  plane:  'M4 17 h44 v4 h-44 z M20 10 h10 v6 h-10 z M20 22 h10 v6 h-10 z M48 15 h10 v8 h-10 z M10 13 h6 v3 h-6 z'
+};
+
+function weaponArt(code) {
+  const path = WEAPON_PATHS[code] || WEAPON_PATHS.rifle;
+  return `<svg class="wart" viewBox="0 0 64 34" aria-hidden="true">
+    <path d="${path}" fill="#2c333c" stroke="#c8a25c" stroke-width="1.2" stroke-linejoin="round"></path>
+  </svg>`;
+}
+
+function viewWeapons() {
+  const a = state.arsenal;
+  if (!a) return '';
+  const weapons = a.weapons || [];
+  const ammo = a.ammo || [];
+  const ammoLine = ammo.length
+    ? ammo.map((x) => `${esc(x.name_ar)} ${num(x.quantity)}`).join(' · ')
+    : 'لا ذخيرة في المخزن';
+  return `<div class="card">
+    <h2>الأسلحة (${num(weapons.length)})</h2>
+    <p class="hint">السلاح يأتي من الصناديق والغنائم. لكل سلاح حالة تنقص مع كل ضربة، ويحتاج ذخيرته الخاصة ليطعن.</p>
+    <div class="sub">الذخيرة: ${ammoLine}</div>
+    ${weapons.length ? `<div class="list">
+      ${weapons.map((w) => `
+        <div class="item">
+          <div class="wart-wrap">${weaponArt(w.code)}</div>
+          <div class="title">${esc(w.name_ar)}</div>
+          <div class="sub">ضرر ${num(w.damage_min)}–${num(w.damage_max)} · الحالة ${num(w.condition)}٪${w.ammo_code ? ' · يحتاج ذخيرة' : ' · لا يحتاج ذخيرة'}</div>
+        </div>`).join('')}
+    </div>` : '<p class="empty">لا سلاح بعد. الأسلحة تأتي من الصناديق والغنائم.</p>'}
+  </div>`;
+}
+
 function viewArmy(d) {
   const units = d.army.units;
   return `
@@ -150,6 +191,7 @@ function viewArmy(d) {
           </div>`).join('')}
       </div>
     </div>
+    ${viewWeapons()}
     <div class="card">
       <h2>وحداتي (${num(units.length)}/${num(d.army.max_units)})</h2>
       ${units.length ? units.map((u) => `
