@@ -548,10 +548,10 @@ function viewBattles(d) {
   const mine = ((state.myBattles && state.myBattles.battles) || []);
   const myCard = mine.length ? `<div class="card">
     <h2>معركتي</h2>
-    <p class="hint">حالك في المعركة: صحتك، وضرباتك، وما أصبته وتلقّيته. كل رقم من الخادم.</p>
+    <p class="hint">حالك في المعركة: صحتك، وضرباتك، وما أصبته وتلقّيته. يبقى ظاهراً بعد نهاية المعركة. كل رقم من الخادم.</p>
     ${mine.map((b) => `
       <div class="item">
-        <div class="title">${esc(b.region_name)} — ${b.side === 'attacker' ? 'مهاجم' : 'مدافع'}</div>
+        <div class="title">${esc(b.region_name)} — ${b.side === 'attacker' ? 'مهاجم' : 'مدافع'} ${b.status === 'active' ? '<span class="tag good">جارية</span>' : '<span class="tag">منتهية</span>'}</div>
         <div class="sub">صحتك ${num(b.health)} من ${num(b.max_health)} · الجولات ${num(b.rounds)}</div>
         <div class="bar"><span style="width:${Math.max(0, Math.min(100, Math.round((Number(b.health) / Math.max(1, Number(b.max_health))) * 100)))}%"></span></div>
         <div class="kv-grid" style="margin-top:8px;">
@@ -562,7 +562,7 @@ function viewBattles(d) {
           <div class="kv"><div class="k">ذخيرة صُرفت</div><div class="v">${num(b.ammo_used)}</div></div>
           <div class="kv"><div class="k">صناديق</div><div class="v">${num(b.crates)}</div></div>
         </div>
-        <div class="sub">قوة المهاجم ${num(b.attacker_strength)} · قوة المدافع ${num(b.defender_strength)} · تنتهي ${date(b.ends_at)}</div>
+        <div class="sub">قوة المهاجم ${num(b.attacker_strength)} · قوة المدافع ${num(b.defender_strength)} · ${b.status === 'active' ? 'تنتهي ' + date(b.ends_at) : 'انتهت ' + date(b.ends_at)}</div>
       </div>`).join('')}
   </div>` : '';
   return `
