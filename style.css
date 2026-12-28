@@ -48,8 +48,18 @@ body { overflow-x: hidden; }
 .brand { display: flex; align-items: center; gap: 8px; }
 .brand-mark { color: var(--sand); font-size: 20px; }
 .brand-name { font-weight: 700; letter-spacing: 0; font-size: 18px; }
+.topbar-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .topbar-right { display: flex; align-items: center; gap: 10px; }
 .clock { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.hud {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 8px; overflow-x: auto; scrollbar-width: none;
+}
+.hud::-webkit-scrollbar { display: none; }
+.hud .chip { padding: 4px 9px; gap: 5px; }
+.hud .chip b { font-size: 12px; }
+.hud .chip.stat { color: var(--muted); }
+.flag-sm { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; display: block; }
 
 /* ------------------------------------------------------------------ hero */
 .hero { padding: 12px 4px 6px; }
