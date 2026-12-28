@@ -284,11 +284,30 @@ async function claimCharacter() {
 }
 
 async function doSignIn() {
-  const email = el('email').value.trim();
+  const login = el('email').value.trim();
   const password = el('password').value;
   const err = el('entry-error');
   err.hidden = true;
+  if (!login || !password) {
+    err.textContent = 'اكتب بريدك أو اسم قائدك، وكلمة المرور.';
+    err.hidden = false;
+    return;
+  }
   try {
+    // a commander name is resolved to its account by the server, and only after
+    // the password checks out; an email is used as typed
+    let email = login;
+    if (!login.includes('@')) {
+      const res = await rpc('resolve_login_email', { p_login: login, p_password: password });
+      if (!res || !res.email) {
+        err.textContent = (res && res.error === 'too_many_attempts')
+          ? 'محاولات دخول كثيرة. انتظر ربع ساعة ثم أعد المحاولة.'
+          : 'تعذر الدخول: الاسم أو كلمة المرور غير صحيحة.';
+        err.hidden = false;
+        return;
+      }
+      email = res.email;
+    }
     await signInEmail(email, password);
     await afterAuth();
   } catch (e) {
@@ -302,6 +321,11 @@ async function doSignUp() {
   const password = el('password').value;
   const err = el('entry-error');
   err.hidden = true;
+  if (!email.includes('@')) {
+    err.textContent = 'إنشاء حساب يحتاج بريداً إلكترونياً.';
+    err.hidden = false;
+    return;
+  }
   try {
     const body = await signUpEmail(email, password);
     if (body && body.access_token) { await afterAuth(); }
