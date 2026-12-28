@@ -207,6 +207,9 @@ async function boot() {
   el('logout').addEventListener('click', logout);
   document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
   el('view').addEventListener('click', onAction);
+  document.addEventListener('click', (ev) => {
+    if (ev.target.closest && ev.target.closest('.avatar-chip')) setTab('profile');
+  });
 
   try {
     const pub = await rpc('view_public');
@@ -415,6 +418,25 @@ function bar(label, value, max, cls) {
   return `<div class="hbar"><span class="hl">${label}</span><span class="ht"><i class="${cls}" style="width:${pct}%"></i></span><span class="hv">${num(value)}</span></div>`;
 }
 
+function avatarChip(me) {
+  const lo = Number(me.xp_this_level || 0);
+  const hi = Number(me.xp_for_next || 0);
+  const span = Math.max(1, hi - lo);
+  const prog = Math.max(0, Math.min(1, (Number(me.xp || 0) - lo) / span));
+  const C = 2 * Math.PI * 17;
+  const initial = String(me.username || '؟').trim().charAt(0) || '؟';
+  return `<button class="avatar-chip" type="button" aria-label="ملفك، المستوى ${num(me.level)}">
+      <span class="av-ring">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle class="track" cx="20" cy="20" r="17"></circle>
+          <circle class="prog" cx="20" cy="20" r="17" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - prog)).toFixed(1)}"></circle>
+        </svg>
+        <span class="av-face">${esc(initial)}</span>
+      </span>
+      <span class="av-level">${num(me.level)}</span>
+    </button>`;
+}
+
 function icon(name) {
   const paths = {
     level: '<path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6"/>',
@@ -434,7 +456,7 @@ function strip(d) {
     ${bar('طاقة', st.energy || 0, 100, 'en')}
     ${bar('جوع', st.hunger || 0, 100, 'hg')}
   </div>` + `
-    <span class="chip">${icon('level')}المستوى <b>${num(d.me.level)}</b></span>
+    ${avatarChip(d.me)}
     <span class="chip">${icon('coin')}الرصيد <b>${num(d.me.wallet)}</b></span>
     <span class="chip">${icon('flag')}${esc(d.me.country_name || '')}</span>
     ${c ? `<span class="chip">${icon('safe')}خزينة الشركة <b>${num(c.treasury)}</b></span>` : ''}
