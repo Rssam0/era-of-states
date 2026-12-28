@@ -545,7 +545,28 @@ function viewBattles(d) {
       <div class="row"><span class="label">قوة المدافع</span><span class="value">${num(Math.round(b.defender_strength || 0))}</span></div>
       <div class="sub">${b.starts_at ? 'تبدأ ' + date(b.starts_at) : ''} ${b.ends_at ? '· تنتهي ' + date(b.ends_at) : ''}</div>
     </div>`).join('');
+  const mine = ((state.myBattles && state.myBattles.battles) || []);
+  const myCard = mine.length ? `<div class="card">
+    <h2>معركتي</h2>
+    <p class="hint">حالك في المعركة: صحتك، وضرباتك، وما أصبته وتلقّيته. كل رقم من الخادم.</p>
+    ${mine.map((b) => `
+      <div class="item">
+        <div class="title">${esc(b.region_name)} — ${b.side === 'attacker' ? 'مهاجم' : 'مدافع'}</div>
+        <div class="sub">صحتك ${num(b.health)} من ${num(b.max_health)} · الجولات ${num(b.rounds)}</div>
+        <div class="bar"><span style="width:${Math.max(0, Math.min(100, Math.round((Number(b.health) / Math.max(1, Number(b.max_health))) * 100)))}%"></span></div>
+        <div class="kv-grid" style="margin-top:8px;">
+          <div class="kv"><div class="k">أصبته</div><div class="v">${num(b.damage_dealt)}</div></div>
+          <div class="kv"><div class="k">تلقّيته</div><div class="v">${num(b.damage_taken)}</div></div>
+          <div class="kv"><div class="k">ضربات</div><div class="v">${num(b.hits)}</div></div>
+          <div class="kv"><div class="k">حرجة</div><div class="v">${num(b.crits)}</div></div>
+          <div class="kv"><div class="k">ذخيرة صُرفت</div><div class="v">${num(b.ammo_used)}</div></div>
+          <div class="kv"><div class="k">صناديق</div><div class="v">${num(b.crates)}</div></div>
+        </div>
+        <div class="sub">قوة المهاجم ${num(b.attacker_strength)} · قوة المدافع ${num(b.defender_strength)} · تنتهي ${date(b.ends_at)}</div>
+      </div>`).join('')}
+  </div>` : '';
   return `
+    ${myCard}
     <p class="purpose">المعارك الجارية والمنتهية على المناطق، وقوة كل طرف.</p>
     <h2>المعارك</h2>
     <div class="chip-row">
