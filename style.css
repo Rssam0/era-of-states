@@ -468,3 +468,15 @@ button[disabled] { opacity: .45; cursor: not-allowed; }
 }
 .chip-sep { color: var(--line); margin: 0 4px; }
 .chip .pos { color: var(--green); }
+/* icon-only navigation, with the word kept for long-press */
+.rail button .lbl, #tabs button .lbl { display: none; }
+.rail button { padding: 9px 7px; }
+.rail button svg { width: 16px; height: 16px; margin: 0; }
+#tabs button svg { width: 21px; height: 21px; margin: 0 0 2px; }
+.tip {
+  position: fixed; z-index: 80; padding: 8px 10px; border-radius: 10px;
+  background: #12151a; border: 1px solid var(--sand-dim); color: var(--ink);
+  font-size: 12px; line-height: 1.55; box-shadow: 0 10px 26px rgba(0,0,0,.55);
+  pointer-events: none;
+}
+.tip b { display: block; color: var(--sand); font-size: 12px; margin-bottom: 3px; }
