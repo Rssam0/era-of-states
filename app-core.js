@@ -640,3 +640,4 @@ function strip(d) {
   return `${c ? `<span class="chip">${icon('safe')}خزينة الشركة <b>${num(c.treasury)}</b></span>` : ''}
     <span class="chip" data-tip="tick">${icon('clock')}آخر دورة ساعية <b>${time(d.ticks.last_hourly)}</b>${(state.hourly && state.hourly.income != null) ? `<span class="chip-sep">·</span><b class="pos">+${num(state.hourly.income)}</b>` : ''}</span>`;
 }
+
