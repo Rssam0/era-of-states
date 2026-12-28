@@ -49,7 +49,8 @@ function showBattleCheck(r, from, target) {
       ${r.can_attack ? `<button class="primary-btn" data-action="attack-confirm" data-id="${target}" data-from="${from}">${(r.warnings || []).length ? 'اهجم مع ذلك' : 'اهجم'}</button>` : ''}
     </div>
   </div>`;
-  document.body.appendChild(div);
+  // the app handles clicks on #view, so the sheet lives inside it
+  (document.getElementById('view') || document.body).appendChild(div);
 }
 
 /* ------------------------------------------------------------------ actions */
