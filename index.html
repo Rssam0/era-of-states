@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f1114">
 <title>عصر الحرب</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <div id="app" class="app">
@@ -28,12 +28,28 @@
       <h1>عصر الحرب</h1>
       <p class="lede">اقتصاد، سياسة، وجيوش على خريطة واحدة دائمة. كل ما تراه هنا يحسبه الخادم، والمتصفح يعرضه فقط.</p>
     </div>
-    <div class="card">
+    <div class="card" id="auth-card">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="٨ أحرف على الأقل">
+      <button id="signin-btn" class="primary-btn">دخول</button>
+      <button id="signup-btn" class="ghost-btn">إنشاء حساب</button>
+      <p class="hint">إنشاء حساب يرسل رسالة تأكيد إلى بريدك. أكّدها ثم ادخل، وستبقى جلستك محفوظة على جهازك.</p>
+    </div>
+
+    <div class="card" id="character-card" hidden>
       <label for="username">اسم القائد</label>
       <input id="username" type="text" maxlength="20" autocomplete="nickname" placeholder="من ٢ إلى ٢٠ حرفاً">
-      <button id="enter-btn" class="primary-btn">ادخل العالم</button>
+      <button id="enter-btn" class="primary-btn">ابدأ قائداً جديداً</button>
+      <hr>
+      <p class="hint">هل لك قائد سابق؟ أدخل اسمه ورمز الاستعادة الذي وصلك.</p>
+      <label for="claim-name">اسم القائد السابق</label>
+      <input id="claim-name" type="text" maxlength="20">
+      <label for="claim-code">رمز الاستعادة</label>
+      <input id="claim-code" type="text" maxlength="20">
+      <button id="claim-btn" class="ghost-btn">استعادة القائد</button>
       <p id="entry-error" class="error" hidden></p>
-      <p class="hint">الدخول بجلسة مجهولة: لا كلمة مرور، والجلسة محفوظة في هذا المتصفح.</p>
     </div>
     <div class="card muted">
       <h2>حالة العالم</h2>
@@ -71,11 +87,11 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="config.js?v=18"></script>
-<script src="app-core.js?v=18"></script>
-<script src="app-map.js?v=18"></script>
-<script src="app-panels.js?v=18"></script>
-<script src="app-battle.js?v=18"></script>
+<script src="config.js?v=19"></script>
+<script src="app-core.js?v=19"></script>
+<script src="app-map.js?v=19"></script>
+<script src="app-panels.js?v=19"></script>
+<script src="app-battle.js?v=19"></script>
 <script src="app-onboard.js?v=1"></script>
 </body>
 </html>
