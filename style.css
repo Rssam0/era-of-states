@@ -480,3 +480,5 @@ button[disabled] { opacity: .45; cursor: not-allowed; }
   pointer-events: none;
 }
 .tip b { display: block; color: var(--sand); font-size: 12px; margin-bottom: 3px; }
+.wart-wrap { float: left; margin: 0 8px 4px 0; }
+.wart { width: 64px; height: 34px; display: block; }
