@@ -247,6 +247,7 @@ async function refresh() {
   if (!state.token || state.busy) return;
   try {
     state.data = await rpc('view_state');
+    try { state.rank = await rpc('view_my_rank'); } catch (e) { state.rank = null; }
     await onboardSync();
     render();
   } catch (e) {
