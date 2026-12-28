@@ -154,6 +154,18 @@ async function onAction(ev) {
         const bucket = Math.floor(Date.now() / 60000);
         return act('cmd_attack_region', { p_from_region: from, p_target_region: id, p_key: 'attack:' + from + ':' + id + ':' + bucket }, 'بدأت المعركة');
       }
+      case 'fund-treasury':
+        return act('cmd_fund_treasury', { p_amount: Number(readInput('#treasury-amount')), p_key: k }, 'مُوّلت الخزينة');
+      case 'join-battle':
+        return act('cmd_battle_join', { p_battle: id, p_key: k }, 'انضممت إلى المعركة');
+      case 'enlist-mercenary':
+        return act('cmd_enlist_mercenary', { p_contract: id, p_key: k }, 'تم التعاقد');
+      case 'post-mercenary':
+        return act('cmd_post_mercenary_contract', {
+          p_wage: Number(readInput('#merc-wage')),
+          p_battles: Number(readInput('#merc-battles')),
+          p_key: k
+        }, 'نُشر العقد');
       case 'equip-weapon':
         return act('cmd_equip_weapon', { p_weapon: id, p_key: k }, 'جُهّز السلاح');
       case 'open-crate':

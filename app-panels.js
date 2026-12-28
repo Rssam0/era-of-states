@@ -257,6 +257,7 @@ function viewArmy(d) {
     </div>
     ${combatStats()}
     ${viewWeapons()}
+    ${mercenaryCard()}
     <div class="card">
       <h2>وحداتي (${num(units.length)}/${num(d.army.max_units)})</h2>
       ${units.length ? units.map((u) => `
@@ -288,6 +289,20 @@ function viewPolitics(d) {
       </div>
       <h3>الرئيس والوزراء</h3>
       ${p.officials.length ? p.officials.map((o) => `<div class="row"><span class="label">${office(o.office_code)}${o.department ? ' — ' + esc(o.department) : ''}</span><span class="value">${esc(o.name)}</span></div>`).join('') : '<p class="empty">لا مناصب مشغولة بعد.</p>'}
+    </div>
+
+    <div class="card">
+      <h2>خزينة الدولة</h2>
+      <p class="hint">خزينة الدولة تدفع رواتب المرتزقة وتكاليف الأوامر. التمويل من مالك أنت، بمبلغ تختاره.</p>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">الخزينة</div><div class="v">${num((state.treasury || {}).treasury)}</div></div>
+        <div class="kv"><div class="k">رصيدك</div><div class="v">${num((state.treasury || {}).wallet)}</div></div>
+      </div>
+      ${(state.treasury || {}).can_fund ? `
+      <div class="actions" style="display:flex; gap:8px; margin-top:10px;">
+        <input id="treasury-amount" type="number" min="1" value="10000" style="max-width:140px;">
+        <button class="small-btn" data-action="fund-treasury">موّل الخزينة</button>
+      </div>` : '<p class="hint">التمويل لمن يشغل منصباً في الدولة.</p>'}
     </div>
 
     <div class="card">
@@ -516,6 +531,39 @@ function ledgerLabel(t) {
 }
 
 
+
+/* --------------------------------------------------------------- mercenaries */
+function mercenaryCard() {
+  const m = (state.joinable && state.joinable.mercenary) || {};
+  const contracts = m.contracts || [];
+  const mine = m.my_enlistments || [];
+  return `<div class="card">
+    <h2>المرتزقة</h2>
+    <p class="hint">عقد من دولة تحارب، وأجره يدفعه خزانة تلك الدولة عند انضمامك إلى معركة لها. لا يُعرض عقد دولتك عليك.</p>
+    ${mine.length ? `<h3>عقودك الجارية</h3>${mine.map((e) => `
+      <div class="row"><span class="label">${esc(e.country_name)} · أجر ${num(e.wage)}</span>
+        <span class="value">متبقٍ ${num(e.battles_left)} معركة</span></div>`).join('')}` : ''}
+    <h3>عقود معروضة</h3>
+    ${contracts.length ? contracts.map((c) => `
+      <div class="item">
+        <div class="title">${esc(c.country_name)}</div>
+        <div class="sub">أجر ${num(c.wage)} عن المعركة · ${num(c.battles)} معركة</div>
+        <div class="actions">
+          ${c.own_country ? '<span class="tag">دولتك</span>'
+            : (c.enlisted ? '<span class="tag good">متعاقد</span>'
+              : `<button class="small-btn" data-action="enlist-mercenary" data-id="${c.id}">تعاقد</button>`)}
+        </div>
+      </div>`).join('') : '<p class="empty">لا عقود معروضة الآن.</p>'}
+    <h3>اعرض عقداً لدولتك</h3>
+    <p class="hint">لصاحب صلاحية الأوامر العسكرية: أنت تدفع الأجر من خزينة الدولة عند انضمام المرتزق إلى معركة.</p>
+    <div class="form-grid">
+      <div><label for="merc-wage">الأجر عن المعركة</label><input id="merc-wage" type="number" min="100" value="1000"></div>
+      <div><label for="merc-battles">عدد المعارك</label><input id="merc-battles" type="number" min="1" max="10" value="3"></div>
+    </div>
+    <div class="actions" style="margin-top:8px;"><button class="small-btn" data-action="post-mercenary">انشر العقد</button></div>
+  </div>`;
+}
+
 /* --------------------------------------------------------------- inventory */
 function viewInventory(d) {
   const items = d.inventory || [];
@@ -566,7 +614,23 @@ function viewBattles(d) {
         <div class="sub">قوة المهاجم ${num(b.attacker_strength)} · قوة المدافع ${num(b.defender_strength)} · ${b.status === 'active' ? 'تنتهي ' + date(b.ends_at) : 'انتهت ' + date(b.ends_at)}</div>
       </div>`).join('')}
   </div>` : '';
+  const jn = (state.joinable && state.joinable.battles) || [];
+  const joinCard = jn.length ? `<div class="card">
+    <h2>معارك تستطيع الانضمام إليها</h2>
+    <p class="hint">تقف مع دولتك في أي معركة تخوضها، بوحداتك وسلاحك وذخيرتك. الدولة تأخذ المنطقة إذا انتصر طرفها.</p>
+    ${jn.map((b) => `
+      <div class="item">
+        <div class="title">${esc(b.region_name)}</div>
+        <div class="sub">${esc(b.attacker_name)} ضد ${esc(b.defender_name)} · تنتهي ${date(b.ends_at)}</div>
+        <div class="sub">تقف ${b.side === 'attacker' ? 'مع المهاجم' : 'مع المدافع'}</div>
+        <div class="actions">
+          ${b.already_in ? '<span class="tag good">أنت فيها</span>'
+            : `<button class="small-btn" data-action="join-battle" data-id="${b.id}">انضم للمعركة</button>`}
+        </div>
+      </div>`).join('')}
+  </div>` : '';
   return `
+    ${joinCard}
     ${myCard}
     <p class="purpose">المعارك الجارية والمنتهية على المناطق، وقوة كل طرف.</p>
     <h2>المعارك</h2>
