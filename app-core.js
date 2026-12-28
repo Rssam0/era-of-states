@@ -251,6 +251,7 @@ function showEntry() {
   el('tabs').hidden = true;
   el('rail').hidden = true;
   el('logout').hidden = true;
+  if (el('hud')) el('hud').hidden = true;
   if (el('auth-card')) el('auth-card').hidden = false;
   if (el('character-card')) el('character-card').hidden = true;
 }
@@ -260,6 +261,7 @@ function showCharacter() {
   el('tabs').hidden = true;
   el('rail').hidden = true;
   el('logout').hidden = false;
+  if (el('hud')) el('hud').hidden = true;
   el('auth-card').hidden = true;
   el('character-card').hidden = false;
 }
@@ -397,7 +399,8 @@ function setTab(tab) {
 function render() {
   const d = state.data;
   if (!d) return;
-  el('clock').textContent = time(d.server_time);
+  if (el('clock')) el('clock').textContent = time(d.server_time);
+  if (el('hud')) { el('hud').hidden = false; el('hud').innerHTML = hud(d); decorate(el('hud')); }
   el('status-strip').innerHTML = strip(d);
   const views = { map: viewMap, inventory: viewInventory, company: viewCompany, market: viewMarket, army: viewArmy, battles: viewBattles, politics: viewPolitics, party: viewParty, diplomacy: viewDiplomacy, missions: viewMissions, profile: viewProfile, shop: viewShop, news: viewNews, ranks: viewRanks, feed: viewFeed };
   el('view').innerHTML = (views[state.tab] || viewMap)(d);
@@ -444,7 +447,7 @@ function avatarChip(me) {
 
 const ICON_PATHS = {
   level: '<path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6"/>',
-  coin: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  coin: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M8.4 8.6a4.8 4.8 0 013.2-1.9"/>',
   flag: '<path d="M6 21V4"/><path d="M6 5h10l-2 3 2 3H6"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   safe: '<path d="M4 9h16v10H4z"/><path d="M8 9V6h8v3"/><circle cx="12" cy="14" r="2"/>',
@@ -510,17 +513,26 @@ function decorate(root) {
   });
 }
 
+function countryFlag(d, id) {
+  const list = (d.world && d.world.countries) || [];
+  const c = list.find((x) => x.id === id);
+  if (!c) return '';
+  return `<img class="flag-sm" src="https://flagcdn.com/w20/${String(c.code).toLowerCase()}.png" alt="${esc(c.name_ar || '')}">`;
+}
+
+function hud(d) {
+  const me = d.me || {};
+  const st = me.stats || {};
+  return `${avatarChip(me)}
+    <span class="chip">${icon('coin')}<b>${num(me.wallet)}</b></span>
+    <span class="chip">${countryFlag(d, me.country_id)}</span>
+    <span class="chip stat">${icon('heart')}<b>${num(st.health || 0)}</b></span>
+    <span class="chip stat">${icon('bolt')}<b>${num(st.energy || 0)}</b></span>
+    <span class="chip stat">${icon('wheat')}<b>${num(st.hunger || 0)}</b></span>`;
+}
+
 function strip(d) {
   const c = d.company;
-  const st = (d.me && d.me.stats) || {};
-  return `<div class="hud-bars">
-    ${bar('صحة', st.health || 0, 100, 'hp')}
-    ${bar('طاقة', st.energy || 0, 100, 'en')}
-    ${bar('جوع', st.hunger || 0, 100, 'hg')}
-  </div>` + `
-    ${avatarChip(d.me)}
-    <span class="chip">${icon('coin')}الرصيد <b>${num(d.me.wallet)}</b></span>
-    <span class="chip">${icon('flag')}${esc(d.me.country_name || '')}</span>
-    ${c ? `<span class="chip">${icon('safe')}خزينة الشركة <b>${num(c.treasury)}</b></span>` : ''}
+  return `${c ? `<span class="chip">${icon('safe')}خزينة الشركة <b>${num(c.treasury)}</b></span>` : ''}
     <span class="chip">${icon('clock')}آخر ساعة محسوبة <b>${time(d.ticks.last_hourly)}</b></span>`;
 }
