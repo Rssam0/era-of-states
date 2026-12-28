@@ -376,6 +376,8 @@ async function loadSide() {
   try { state.myBattles = await rpc('view_my_battles'); } catch (e) { state.myBattles = null; }
   try { state.joinable = await rpc('view_battle_joinable'); } catch (e) { state.joinable = null; }
   try { state.treasury = await rpc('view_my_country_treasury'); } catch (e) { state.treasury = null; }
+  try { state.myUnit = await rpc('view_my_unit_group'); } catch (e) { state.myUnit = null; }
+  try { state.battleOrders = await rpc('view_my_battle_orders'); } catch (e) { state.battleOrders = null; }
 }
 
 async function refresh() {

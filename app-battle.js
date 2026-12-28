@@ -87,6 +87,29 @@ async function onAction(ev) {
         if (MAP && MAP.getSource('regions')) { MAP.getSource('regions').setData(emptyFC()); }
         renderSheet();
         return;
+      case 'create-unit':
+        return act('cmd_create_unit_group', { p_name: readInput('#unit-name') || 'وحدة', p_key: k }, 'أُنشئت الوحدة');
+      case 'join-unit':
+        return act('cmd_join_unit_group', { p_group: id, p_key: k }, 'انضممت إلى الوحدة');
+      case 'leave-unit':
+        return act('cmd_leave_unit_group', { p_group: state.myUnit.unit.id, p_key: k }, 'تركت الوحدة');
+      case 'fund-unit':
+        return act('cmd_fund_unit_group', {
+          p_group: state.myUnit.unit.id, p_resource: 'paper',
+          p_quantity: Number(readInput('#unit-paper')), p_key: k
+        }, 'موّلت الوحدة');
+      case 'issue-order': {
+        const pri = document.querySelector(`.order-priority[data-battle="${id}"]`);
+        const sc = document.querySelector(`.order-scope[data-battle="${id}"]`);
+        const row = ((state.battleOrders || {}).battles || []).find((x) => x.battle_id === id) || {};
+        const scope = sc ? sc.value : 'country';
+        return act('cmd_issue_battle_order', {
+          p_battle: id, p_side: row.my_side || 'attacker',
+          p_priority: pri ? pri.value : 'medium',
+          p_group: scope === 'unit' ? (state.myUnit && state.myUnit.unit ? state.myUnit.unit.id : null) : null,
+          p_key: k
+        }, 'صدر الأمر');
+      }
       case 'skill-upgrade':
         return act('cmd_skill_upgrade', { p_skill: id }, 'ارتفعت المهارة');
       case 'create-company':

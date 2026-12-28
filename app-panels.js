@@ -272,6 +272,7 @@ function viewArmy(d) {
           </div>
         </div>`).join('') : '<p class="empty">لا وحدات. اشترِ وحدة مشاة أولاً.</p>'}
     </div>
+    ${unitGroupCard()}
     ${battlesCard(d)}`;
 }
 
@@ -564,6 +565,78 @@ function mercenaryCard() {
   </div>`;
 }
 
+/* ------------------------------------------------------- military unit group */
+function priorityLabel(x) {
+  return ({ low: 'منخفضة', medium: 'متوسطة', high: 'عالية' })[x] || (x || '');
+}
+
+function unitGroupCard() {
+  const g = state.myUnit || {};
+  const unit = g.unit;
+  if (!unit) {
+    const list = g.units || [];
+    return `<div class="card">
+      <h2>الوحدة العسكرية</h2>
+      <p class="hint">الوحدة اسم وقائد ومقاتلون. المعركة يحسمها ما تجمعه الوحدة من وحدات عسكرية، لا من يضغط أولاً.</p>
+      ${list.length ? `<h3>وحدات قائمة</h3>${list.map((x) => `
+        <div class="row"><span class="label">${esc(x.name)} — ${esc(x.country_name || '')} · ${num(x.members)} عضو</span>
+          <span class="value"><button class="small-btn" data-action="join-unit" data-id="${x.id}">انضم</button></span></div>`).join('')}` : '<p class="empty">لا وحدات بعد.</p>'}
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="full"><label for="unit-name">اسم وحدتك الجديدة</label><input id="unit-name" type="text" maxlength="40" placeholder="مثال: كتيبة النيل"></div>
+      </div>
+      <button class="small-btn" style="margin-top:8px;" data-action="create-unit">أنشئ وحدة</button>
+    </div>`;
+  }
+  const paper = (g.inventory || []).filter((i) => i.code === 'paper').reduce((a, i) => a + Number(i.quantity || 0), 0);
+  return `<div class="card">
+    <h2>${esc(unit.name)} ${unit.is_commander ? '<span class="tag good">أنت القائد</span>' : ''}</h2>
+    <p class="hint">الوحدة تقاتل بوحدات أعضائها: صحتها مجموع صحة وحداتهم، وضربها مجموع هجومها. أوراق الوحدة تدفع ثمن أمر الوحدة في المعركة.</p>
+    <div class="kv-grid">
+      <div class="kv"><div class="k">الدولة</div><div class="v">${esc(unit.country_name || '')}</div></div>
+      <div class="kv"><div class="k">القائد</div><div class="v">${esc(unit.commander || '—')}</div></div>
+      <div class="kv"><div class="k">المقاتلون</div><div class="v">${num((g.members || []).length)}</div></div>
+      <div class="kv"><div class="k">أوراق الوحدة</div><div class="v">${num(paper)}</div></div>
+    </div>
+    <h3>المقاتلون</h3>
+    ${(g.members || []).map((m) => `<div class="row"><span class="label">${esc(m.name || '')}</span><span class="value">${m.role === 'commander' ? 'قائد' : 'مقاتل'}</span></div>`).join('')}
+    <div class="actions" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <input id="unit-paper" type="number" min="1" value="10" style="max-width:110px;">
+      <button class="small-btn" data-action="fund-unit">موّل الوحدة بأوراق</button>
+      <button class="small-btn danger-btn" data-action="leave-unit">اترك الوحدة</button>
+    </div>
+  </div>`;
+}
+
+function ordersCard() {
+  const o = state.battleOrders || {};
+  const cfg = o.config || {};
+  const bs = o.battles || [];
+  if (!bs.length) return '';
+  return `<div class="card">
+    <h2>أوامر المعركة</h2>
+    <p class="hint">الأمر يرفع ضرر طرفك مدة ${num(cfg.window_minutes || 30)} دقيقة، ويكلّف أوراقاً من خزينة الدولة أو من أوراق وحدتك. يراه قادة الطرف الآخر.</p>
+    ${bs.map((b) => `
+      <div class="item">
+        <div class="title">${esc(b.region_name)} — ${b.my_side === 'attacker' ? 'مهاجم' : 'مدافع'}</div>
+        ${(b.orders || []).length
+          ? (b.orders || []).map((x) => `<div class="sub">${x.side === 'attacker' ? 'المهاجم' : 'المدافع'} · ${x.scope === 'country' ? 'أمر الدولة' : 'أمر وحدة' + (x.unit_name ? ' ' + esc(x.unit_name) : '')} · ${priorityLabel(x.priority)} · +${num(Math.round(Number(x.bonus) * 100))}٪ · ${esc(x.issuer || '')} · حتى ${date(x.expires_at)}</div>`).join('')
+          : '<div class="sub">لا أوامر بعد.</div>'}
+        ${b.can_issue ? `<div class="actions" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <select class="order-priority" data-battle="${b.battle_id}">
+            <option value="low">منخفضة (+${num(5)}٪ · ${num(5)} أوراق)</option>
+            <option value="medium" selected>متوسطة (+${num(10)}٪ · ${num(10)} أوراق)</option>
+            <option value="high">عالية (+${num(15)}٪ · ${num(20)} ورقة)</option>
+          </select>
+          <select class="order-scope" data-battle="${b.battle_id}">
+            <option value="country">أمر الدولة (خزينة ${num(b.country_paper)})</option>
+            ${b.my_unit ? `<option value="unit">أمر وحدتي (${num(b.unit_paper)} ورقة)</option>` : ''}
+          </select>
+          <button class="small-btn" data-action="issue-order" data-id="${b.battle_id}">أصدر الأمر</button>
+        </div>` : '<p class="hint">إصدار الأوامر للقائد أو الرئيس أو وزير الدفاع.</p>'}
+      </div>`).join('')}
+  </div>`;
+}
+
 /* --------------------------------------------------------------- inventory */
 function viewInventory(d) {
   const items = d.inventory || [];
@@ -631,6 +704,7 @@ function viewBattles(d) {
   </div>` : '';
   return `
     ${joinCard}
+    ${ordersCard()}
     ${myCard}
     <p class="purpose">المعارك الجارية والمنتهية على المناطق، وقوة كل طرف.</p>
     <h2>المعارك</h2>
