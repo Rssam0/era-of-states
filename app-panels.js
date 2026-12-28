@@ -174,7 +174,7 @@ function viewPolitics(d) {
   return `
     <p class="purpose">دولة مواطنتك: من يحكمها، ومتى الانتخابات، وما تدفعه من ضرائب.</p>
     <div class="card">
-      <h2>السياسة — ${esc(d.me.country_name || '')}</h2>
+      <h2>السياسة ${countryFlag(d, d.me.country_id)}</h2>
       <div class="kv-grid">
         <div class="kv"><div class="k">نظام الحكم</div><div class="v">${govType(d.me.government_type)}</div></div>
         <div class="kv"><div class="k">مقاعد حزبي</div><div class="v">${num(p.my_seats)}</div></div>
@@ -362,7 +362,7 @@ function viewProfile(d) {
     <p class="purpose">مهام يومية وأسبوعية تمنحك خبرة ومالاً عند إتمامها.</p>
     <div class="card">
       <h2>${esc(me.username)}</h2>
-      <div class="sub">${esc(me.country_name || '')} · ${govType(me.government_type)}</div>
+      <div class="sub">${countryFlag(d, me.country_id)} ${govType(me.government_type)}</div>
       <div class="bar"><span style="width:${pctDone}%"></span></div>
       <div class="sub">المستوى ${num(me.level)} · ${num(me.xp)} خبرة · المتبقي للمستوى التالي ${num(Math.max(0, xpNeed - xpForLevel))}</div>
       <div class="kv-grid" style="margin-top:10px;">
