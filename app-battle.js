@@ -32,6 +32,8 @@ async function onAction(ev) {
         if (MAP && MAP.getSource('regions')) { MAP.getSource('regions').setData(emptyFC()); }
         renderSheet();
         return;
+      case 'skill-upgrade':
+        return act('cmd_skill_upgrade', { p_skill: id }, 'ارتفعت المهارة');
       case 'create-company':
         return act('cmd_create_company', {
           p_name: readInput('#cname') || 'شركة',
@@ -153,3 +155,4 @@ boot().catch((e) => {
   if (err) { err.textContent = 'تعذر بدء اللعبة: ' + e.message; err.hidden = false; }
 });
 setInterval(() => { if (state.token && state.data) refresh(); }, 20000);
+
