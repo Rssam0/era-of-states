@@ -150,7 +150,9 @@ async function onAction(ev) {
       case 'attack-confirm': {
         const from = btn.dataset.from;
         closeBattleCheck();
-        return act('cmd_attack_region', { p_from_region: from, p_target_region: id, p_key: 'attack:' + from + ':' + id }, 'بدأت المعركة');
+        // a retry inside the same minute is the same attack; a later one is a new battle
+        const bucket = Math.floor(Date.now() / 60000);
+        return act('cmd_attack_region', { p_from_region: from, p_target_region: id, p_key: 'attack:' + from + ':' + id + ':' + bucket }, 'بدأت المعركة');
       }
       case 'equip-weapon':
         return act('cmd_equip_weapon', { p_weapon: id, p_key: k }, 'جُهّز السلاح');
