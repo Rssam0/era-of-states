@@ -226,6 +226,7 @@ async function boot() {
     await signIn();
     const data = await rpc('view_state');
     state.data = data;
+    await loadSide();
     showGame();
   } catch (e) {
     if (!String(e.message).includes('no_player') && !String(e.message).includes('not_authenticated')) {
@@ -362,11 +363,16 @@ function showGame() {
 }
 
 /* ------------------------------------------------------------------ refresh */
+async function loadSide() {
+  try { state.rank = await rpc('view_my_rank'); } catch (e) { state.rank = null; }
+  try { state.hourly = await rpc('view_my_hourly_income'); } catch (e) { state.hourly = null; }
+}
+
 async function refresh() {
   if (!state.token || state.busy) return;
   try {
     state.data = await rpc('view_state');
-    try { state.rank = await rpc('view_my_rank'); } catch (e) { state.rank = null; }
+    await loadSide();
     await onboardSync();
     render();
   } catch (e) {
@@ -534,5 +540,5 @@ function hud(d) {
 function strip(d) {
   const c = d.company;
   return `${c ? `<span class="chip">${icon('safe')}خزينة الشركة <b>${num(c.treasury)}</b></span>` : ''}
-    <span class="chip">${icon('clock')}آخر ساعة محسوبة <b>${time(d.ticks.last_hourly)}</b></span>`;
+    <span class="chip">${icon('clock')}آخر دورة ساعية <b>${time(d.ticks.last_hourly)}</b>${(state.hourly && state.hourly.income != null) ? `<span class="chip-sep">·</span><b class="pos">+${num(state.hourly.income)}</b>` : ''}</span>`;
 }
