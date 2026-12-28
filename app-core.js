@@ -9,10 +9,11 @@ const API = CFG.url ? CFG.url.replace(/\/$/, '') : '';
 const KEY = CFG.key || '';
 
 const el = (id) => document.getElementById(id);
-const nf = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 });
-const nf2 = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
-const df = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
-const dfTime = new Intl.DateTimeFormat('ar-EG', { hour: '2-digit', minute: '2-digit' });
+const AR = 'ar-EG-u-nu-arab';  // Arabic-Indic digits everywhere, no Western numerals
+const nf = new Intl.NumberFormat(AR, { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat(AR, { maximumFractionDigits: 2 });
+const df = new Intl.DateTimeFormat(AR, { dateStyle: 'medium', timeStyle: 'short' });
+const dfTime = new Intl.DateTimeFormat(AR, { hour: '2-digit', minute: '2-digit' });
 
 const state = { token: null, me: null, data: null, tab: 'map', busy: false, selection: {}, world: null, countryMap: null, continent: 'الكل', combat: null, myBattles: null };
 
