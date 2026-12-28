@@ -352,6 +352,13 @@ function viewProfile(d) {
   const pctDone = xpNeed > 0 ? Math.min(100, (xpForLevel / xpNeed) * 100) : 0;
   return `
     <p class="purpose">ملفك: مستواك وخبرتك وأموالك وما تملكه.</p>
+    ${state.rank ? `<div class="card">
+      <h2>الرتبة العسكرية</h2>
+      <div class="kv"><div class="k">الرتبة</div><div class="v">${esc(state.rank.name_ar)}${state.rank.class_ar && state.rank.class_ar !== state.rank.name_ar ? ` <span class="sub">(${esc(state.rank.class_ar)})</span>` : ''}</div></div>
+      <div class="kv"><div class="k">مكافأة الضرر</div><div class="v">+${dec(state.rank.damage_bonus)}٪</div></div>
+      <div class="kv"><div class="k">إجمالي ضررك</div><div class="v">${num(Math.round(state.rank.lifetime_damage))}</div></div>
+      ${state.rank.next_name_ar ? `<div class="kv"><div class="k">الرتبة التالية</div><div class="v">${esc(state.rank.next_name_ar)} عند ${num(Math.round(state.rank.next_at))}</div></div>` : '<p class="hint">أعلى رتبة.</p>'}
+    </div>` : ''}
     <p class="purpose">مهام يومية وأسبوعية تمنحك خبرة ومالاً عند إتمامها.</p>
     <div class="card">
       <h2>${esc(me.username)}</h2>
