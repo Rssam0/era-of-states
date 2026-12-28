@@ -437,3 +437,17 @@ button[disabled] { opacity: .45; cursor: not-allowed; }
 .onb-controls { display: flex; flex-direction: column; gap: 8px; }
 .onb-controls select, .onb-controls input { width: 100%; }
 .purpose { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0 0 10px; }
+
+/* gold line icons on buttons and stat labels */
+#view button svg, #rail button svg, #tabs button svg, #status-strip button svg {
+  width: 14px; height: 14px; flex: 0 0 auto;
+  stroke: currentColor; fill: none; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+  vertical-align: -2px; margin-left: 5px; opacity: .9;
+}
+#tabs button svg { width: 18px; height: 18px; margin: 0 0 2px; }
+.hbar .hl svg {
+  width: 12px; height: 12px; stroke: var(--sand); fill: none;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  vertical-align: -2px; margin-left: 4px;
+}
