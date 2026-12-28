@@ -368,6 +368,7 @@ function showGame() {
 /* ------------------------------------------------------------------ refresh */
 async function loadSide() {
   try { state.rank = await rpc('view_my_rank'); } catch (e) { state.rank = null; }
+  try { state.arsenal = await rpc('view_my_arsenal'); } catch (e) { state.arsenal = null; }
   try { state.hourly = await rpc('view_my_hourly_income'); } catch (e) { state.hourly = null; }
 }
 
