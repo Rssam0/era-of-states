@@ -228,6 +228,8 @@ async function boot() {
     const data = await rpc('view_state');
     state.data = data;
     await loadSide();
+    const startTab = location.hash ? location.hash.slice(1) : '';
+    if (startTab) state.tab = startTab;
     showGame();
   } catch (e) {
     if (!String(e.message).includes('no_player') && !String(e.message).includes('not_authenticated')) {
@@ -397,11 +399,23 @@ async function act(fn, args, okMsg) {
 }
 
 /* -------------------------------------------------------------------- shell */
-function setTab(tab) {
+function setTab(tab, opts) {
+  const same = state.tab === tab;
   state.tab = tab;
   document.querySelectorAll('#tabs button, #rail button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   render();
+  // keep the browser history in step so the phone's back gesture leaves a tab
+  const fromHistory = opts && opts.fromHistory;
+  if (!fromHistory && !same) {
+    const hash = '#' + tab;
+    if (location.hash !== hash) history.pushState({ tab }, '', hash);
+  }
 }
+
+window.addEventListener('popstate', (ev) => {
+  const tab = (ev.state && ev.state.tab) || (location.hash ? location.hash.slice(1) : 'map');
+  setTab(tab, { fromHistory: true });
+});
 
 function render() {
   const d = state.data;
@@ -454,6 +468,7 @@ function avatarChip(me) {
 
 const ICON_PATHS = {
   level: '<path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6"/>',
+  map: '<path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/>',
   coin: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M8.4 8.6a4.8 4.8 0 013.2-1.9"/>',
   flag: '<path d="M6 21V4"/><path d="M6 5h10l-2 3 2 3H6"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
@@ -514,7 +529,7 @@ const NAV_TIPS = {
   'التقدّم': 'profile', 'المتجر': 'shop', 'الأخبار': 'news', 'الدولة': 'countrytab',
   'الحزب': 'party', 'التصنيفات': 'ranks', 'الأحداث': 'missions', 'الموجز': 'feed',
   'المخزون': 'inventory', 'الوحدة': 'army', 'المعارك': 'battles', 'السوق': 'market',
-  'الشركات': 'company'
+  'الشركات': 'company', 'الخريطة': 'map'
 };
 
 function decorateNav(root) {
@@ -554,6 +569,7 @@ const TIPS = {
   tick: ['الدورة الساعية', 'كل ساعة يحسب الخادم الإنتاج والأجور والضرائب. الوقت هو آخر دورة نُفذت، والرقم الأخضر ما وصل إليك فيها.'],
   level: ['المستوى', 'يرتفع بالخبرة. الحلقة حول الصورة تُظهر تقدّمك إلى المستوى التالي.'],
   xp: ['الخبرة', 'تُجمع من المهام اليومية والأسبوعية، وهي وحدها التي ترفع مستواك.'],
+  map: ['الخريطة', 'خريطة العالم: اضغط أي دولة أو منطقة لتراها، وأسهم الخريطة للتنقل.'],
   profile: ['التقدّم', 'ملفك: رتبتك العسكرية ومستواك وأموالك وما تملكه.'],
   shop: ['المتجر', 'مظاهر تجميلية فقط، لا تعطي أفضلية في اللعب.'],
   news: ['الأخبار', 'آخر ما يجري في العالم.'],
