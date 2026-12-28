@@ -272,7 +272,7 @@ function viewArmy(d) {
           </div>
         </div>`).join('') : '<p class="empty">لا وحدات. اشترِ وحدة مشاة أولاً.</p>'}
     </div>
-    ${unitGroupCard()}
+    ${unitGroupCard(d)}
     ${battlesCard(d)}`;
 }
 
@@ -570,7 +570,7 @@ function priorityLabel(x) {
   return ({ low: 'منخفضة', medium: 'متوسطة', high: 'عالية' })[x] || (x || '');
 }
 
-function unitGroupCard() {
+function unitGroupCard(d) {
   const g = state.myUnit || {};
   const unit = g.unit;
   if (!unit) {
@@ -596,7 +596,12 @@ function unitGroupCard() {
       <div class="kv"><div class="k">القائد</div><div class="v">${esc(unit.commander || '—')}</div></div>
       <div class="kv"><div class="k">المقاتلون</div><div class="v">${num((g.members || []).length)}</div></div>
       <div class="kv"><div class="k">أوراق الوحدة</div><div class="v">${num(paper)}</div></div>
+      <div class="kv"><div class="k">الوحدات</div><div class="v">${num(unit.unit_count || 0)}</div></div>
+      <div class="kv"><div class="k">الصحة</div><div class="v">${num(unit.health || 0)}</div></div>
+      <div class="kv"><div class="k">الهجوم</div><div class="v">${num(unit.attack || 0)}</div></div>
+      <div class="kv"><div class="k">تكلفة الإعادة</div><div class="v">${num(unit.field_cost || 0)}</div></div>
     </div>
+    <p class="hint">قوة الوحدة في المعركة هي مجموع وحدات أعضائها: صحتها مجموع صحتهم، وهجومها مجموع هجومهم.</p>
     <h3>المقاتلون</h3>
     ${(g.members || []).map((m) => `<div class="row"><span class="label">${esc(m.name || '')}</span><span class="value">${m.role === 'commander' ? 'قائد' : 'مقاتل'}</span></div>`).join('')}
     <div class="actions" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
@@ -604,6 +609,18 @@ function unitGroupCard() {
       <button class="small-btn" data-action="fund-unit">موّل الوحدة بأوراق</button>
       <button class="small-btn danger-btn" data-action="leave-unit">اترك الوحدة</button>
     </div>
+    ${unit.is_commander ? `<h3>جند لوحدتك</h3>
+    <p class="hint">القائد يشتري بدائل ويهبط بها في منطقة تملكها دولتك، فيكون تعويض الخسارة خطوة واحدة.</p>
+    <div class="actions" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+      <select class="recruit-type">
+        ${((d && d.army && d.army.types) || []).map((t) => `<option value="${t.code}">${esc(t.name_ar)} — ${num(t.cost)}</option>`).join('')}
+      </select>
+      <input id="recruit-count" type="number" min="1" max="20" value="5" style="max-width:90px;">
+      <select class="recruit-region">
+        ${((g.regions) || []).map((r) => `<option value="${r.id}">${esc(r.name_ar)}</option>`).join('')}
+      </select>
+      <button class="small-btn" data-action="recruit-unit">جند</button>
+    </div>` : ''}
   </div>`;
 }
 
@@ -619,7 +636,7 @@ function ordersCard() {
       <div class="item">
         <div class="title">${esc(b.region_name)} — ${b.my_side === 'attacker' ? 'مهاجم' : 'مدافع'}</div>
         ${(b.orders || []).length
-          ? (b.orders || []).map((x) => `<div class="sub">${x.side === 'attacker' ? 'المهاجم' : 'المدافع'} · ${x.scope === 'country' ? 'أمر الدولة' : 'أمر وحدة' + (x.unit_name ? ' ' + esc(x.unit_name) : '')} · ${priorityLabel(x.priority)} · +${num(Math.round(Number(x.bonus) * 100))}٪ · ${esc(x.issuer || '')} · حتى ${date(x.expires_at)}</div>`).join('')
+          ? (b.orders || []).map((x) => `<div class="sub">${x.side === 'attacker' ? 'المهاجم' : 'المدافع'} · ${x.scope === 'country' ? 'أمر الدولة' : 'أمر وحدة' + (x.unit_name ? ' ' + esc(x.unit_name) : '')} · ${priorityLabel(x.priority)} · +${num(Math.round(Number(x.bonus) * 100))}٪ · ${esc(x.issuer || '')} · حتى ${date(x.expires_at)}${Number(x.damage_extra || 0) > 0 ? ` · أضاف ${num(x.damage_extra)} ضرراً` : ''}</div>`).join('')
           : '<div class="sub">لا أوامر بعد.</div>'}
         ${b.can_issue ? `<div class="actions" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
           <select class="order-priority" data-battle="${b.battle_id}">

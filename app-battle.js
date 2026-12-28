@@ -87,6 +87,17 @@ async function onAction(ev) {
         if (MAP && MAP.getSource('regions')) { MAP.getSource('regions').setData(emptyFC()); }
         renderSheet();
         return;
+      case 'recruit-unit': {
+        const ty = document.querySelector('.recruit-type');
+        const rg = document.querySelector('.recruit-region');
+        return act('cmd_recruit_for_unit', {
+          p_group: state.myUnit.unit.id,
+          p_unit_type: ty ? ty.value : 'infantry',
+          p_count: Number(readInput('#recruit-count')),
+          p_region: rg ? rg.value : null,
+          p_key: k
+        }, 'تم التجنيد');
+      }
       case 'create-unit':
         return act('cmd_create_unit_group', { p_name: readInput('#unit-name') || 'وحدة', p_key: k }, 'أُنشئت الوحدة');
       case 'join-unit':
