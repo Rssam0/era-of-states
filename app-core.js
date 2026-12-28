@@ -415,6 +415,17 @@ function bar(label, value, max, cls) {
   return `<div class="hbar"><span class="hl">${label}</span><span class="ht"><i class="${cls}" style="width:${pct}%"></i></span><span class="hv">${num(value)}</span></div>`;
 }
 
+function icon(name) {
+  const paths = {
+    level: '<path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6"/>',
+    coin: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    flag: '<path d="M6 21V4"/><path d="M6 5h10l-2 3 2 3H6"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    safe: '<path d="M4 9h16v10H4z"/><path d="M8 9V6h8v3"/><circle cx="12" cy="14" r="2"/>'
+  };
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] || ''}</svg>`;
+}
+
 function strip(d) {
   const c = d.company;
   const st = (d.me && d.me.stats) || {};
@@ -423,9 +434,9 @@ function strip(d) {
     ${bar('طاقة', st.energy || 0, 100, 'en')}
     ${bar('جوع', st.hunger || 0, 100, 'hg')}
   </div>` + `
-    <span class="chip">المستوى <b>${num(d.me.level)}</b></span>
-    <span class="chip">الرصيد <b>${num(d.me.wallet)}</b></span>
-    <span class="chip">${esc(d.me.country_name || '')}</span>
-    ${c ? `<span class="chip">خزينة الشركة <b>${num(c.treasury)}</b></span>` : ''}
-    <span class="chip">آخر ساعة محسوبة <b>${time(d.ticks.last_hourly)}</b></span>`;
+    <span class="chip">${icon('level')}المستوى <b>${num(d.me.level)}</b></span>
+    <span class="chip">${icon('coin')}الرصيد <b>${num(d.me.wallet)}</b></span>
+    <span class="chip">${icon('flag')}${esc(d.me.country_name || '')}</span>
+    ${c ? `<span class="chip">${icon('safe')}خزينة الشركة <b>${num(c.treasury)}</b></span>` : ''}
+    <span class="chip">${icon('clock')}آخر ساعة محسوبة <b>${time(d.ticks.last_hourly)}</b></span>`;
 }
