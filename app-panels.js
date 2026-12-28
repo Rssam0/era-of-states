@@ -34,6 +34,7 @@ function viewCompany(d) {
         <div class="kv"><div class="k">خزينة الشركة</div><div class="v">${num(c.treasury)}</div></div>
         <div class="kv"><div class="k">أجر الساعة</div><div class="v">${num(p.wage_bill)}</div></div>
         <div class="kv"><div class="k">الإنتاج المتوقع/ساعة</div><div class="v">${num(p.output_per_hour)}</div></div>
+        <div class="kv"><div class="k">مهارة الإنتاج</div><div class="v">${num(p.production_skill_value)} · ×${dec(p.production_skill_bonus)}</div></div>
         <div class="kv"><div class="k">المخزون</div><div class="v">${num(c.storage.reduce((s, x) => s + Number(x.quantity), 0))} / ${num(c.storage_capacity)}</div></div>
       </div>
       ${c.arrears > 0 ? `<p class="error">تأخرت الأجور ${num(c.arrears)} ساعة. الإنتاج متوقف حتى تموّل الخزينة.</p>` : ''}
