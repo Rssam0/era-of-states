@@ -6,7 +6,17 @@
 <meta name="theme-color" content="#0f1114">
 <title>عصر الحرب</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=87">
+<link rel="stylesheet" href="style.css?v=88">
+  <style>
+    /* a textarea keeps the dark field language of every other input */
+    textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #2a3441;
+      background: #0d0f12; color: #e8edf2; font-family: inherit; font-size: 15px;
+      line-height: 1.7; resize: vertical;
+    }
+    textarea::placeholder, input::placeholder { color: #6f7c8a; }
+    textarea:focus { outline: 1px solid #c8a25c; }
+  </style>
 </head>
 <body>
 <div id="app" class="app">
@@ -86,7 +96,7 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="config.js?v=87"></script>
+<script src="config.js?v=88"></script>
 <script src="app-core.v81.js"></script>
 <script src="app-map.v78.js"></script>
 <script src="app-panels.v75.js"></script>
