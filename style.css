@@ -72,7 +72,7 @@ body { overflow-x: hidden; }
 /* a full bar reads as full, not as room left over */
 .hud .chip.stat.full .bar-mini > span { box-shadow: 0 0 6px var(--stat-colour, #8fbf72); }
 .hud .chip.stat .cost { font-style: normal; font-size: 10px; line-height: 1; color: var(--muted); }
-.flag-sm { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; display: inline-block; vertical-align: -2px; }
+.flag-sm { height: 14px; width: auto; object-fit: contain; border-radius: 2px; display: inline-block; vertical-align: -2px; }
 .chip .flag-sm { display: block; }
 .sub .flag-sm, h2 .flag-sm { margin-left: 6px; vertical-align: -1px; }
 
