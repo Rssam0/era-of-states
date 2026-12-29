@@ -1,0 +1,814 @@
+/* an occupied region is a region you hold but do not own: say so, and say how restless it is */
+function regionLabel(r) {
+  if (!r) return '';
+  return r.occupied
+    ? `${esc(r.name_ar)} — محتلة · مقاومة ${num(r.resistance || 0)}`
+    : esc(r.name_ar);
+}
+
+/* ----------------------------------------------------------------- company */
+function viewCompany(d) {
+  const c = d.company;
+  if (!c) {
+    const regions = (state.world && state.world.my_regions) || [];
+    return `
+    <p class="purpose">شركتك: ما تنتجه، ومن يعمل فيها، وكم تجمع من الإنتاج.</p><div class="card">
+      <h2>أنشئ شركتك</h2>
+      <label for="cname">اسم الشركة</label>
+      <input id="cname" type="text" maxlength="40" placeholder="مثال: مناجم الغرب">
+      <div class="form-grid">
+        <div>
+          <label for="cproduct">المنتج</label>
+          <select id="cproduct">
+            ${d.market.resources.map((r) => `<option value="${r.code}">${esc(r.name_ar)} — ${num(r.base_price)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label for="cregion">المنطقة</label>
+          <select id="cregion">${regions.map((r) => `<option value="${r.id}">${regionLabel(r)}</option>`).join('')}</select>
+        </div>
+      </div>
+      <button class="primary-btn" data-action="create-company">أنشئ الشركة (رسوم ${num(d.ticks.config.company_creation_fee)})</button>
+    </div>
+    ${jobBoardCard(d)}`;
+  }
+
+  const p = c.preview || {};
+  const emp = c.employees[0];
+  return `
+    <div class="card">
+      <h2>${esc(c.name_ar)}</h2>
+      <div class="sub" style="color:var(--muted); font-size:12px;">${esc(c.product_name)} — ${esc(c.region_name)}</div>
+      <div class="kv-grid" style="margin-top:10px;">
+        <div class="kv"><div class="k">خزينة الشركة</div><div class="v">${num(c.treasury)}</div></div>
+        <div class="kv"><div class="k">أجر الساعة</div><div class="v">${num(p.wage_bill)}</div></div>
+        <div class="kv"><div class="k">الإنتاج المتوقع/ساعة</div><div class="v">${num(p.output_per_hour)}</div></div>
+        <div class="kv"><div class="k">مهارة الإنتاج</div><div class="v">${num(p.production_skill_value)} · ×${dec(p.production_skill_bonus)}</div></div>
+        <div class="kv"><div class="k">المخزون</div><div class="v">${num(c.storage.reduce((s, x) => s + Number(x.quantity), 0))} / ${num(c.storage_capacity)}</div></div>
+      </div>
+      ${c.arrears > 0 ? `<p class="error">تأخرت الأجور ${num(c.arrears)} ساعة. الإنتاج متوقف حتى تموّل الخزينة.</p>` : ''}
+    </div>
+
+    <div class="card">
+      <h2>الموظف</h2>
+      ${emp ? `
+        <div class="item">
+          <div class="title">${esc(emp.name_ar)} — ${num(emp.age)} سنة</div>
+          <div class="sub">الإنتاج ${num(emp.production)} · المسؤولية ${num(emp.responsibility)} · الحظ ${num(emp.luck)}</div>
+          <div class="sub">السعادة ${num(emp.happiness)}٪ · الأجر ${num(emp.wage)} · التخصص ${num(emp.specialization_days)} يوم</div>
+          <div class="bar"><span style="width:${Math.min(100, Number(emp.happiness))}%"></span></div>
+          <div class="actions">
+            <input id="wage-input" type="number" min="5" value="${emp.wage}" style="max-width:120px;">
+            <button class="small-btn" data-action="set-wage" data-id="${emp.id}">تعديل الأجر</button>
+          </div>
+        </div>` : `<p class="empty">لا موظفين. كل شركة تحتاج عاملاً واحداً على الأقل.</p>
+        <button class="small-btn" data-action="hire">وظّف عاملاً (${num(d.ticks.config.employee_hiring_fee)})</button>`}
+    </div>
+
+    <div class="card">
+      <h2>العمليات</h2>
+      <div class="form-grid">
+        <div class="full">
+          <label for="fund-amount">تمويل خزينة الشركة</label>
+          <input id="fund-amount" type="number" min="1" value="500">
+        </div>
+      </div>
+      <div class="actions" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="small-btn" data-action="fund">حوّل إلى الشركة</button>
+        <button class="small-btn" data-action="withdraw">اسحب إلى رصيدك</button>
+        <button class="small-btn" data-action="upgrade-storage">وسّع المخزن (${num(d.ticks.config.storage_upgrade_cost)})</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>المخزون والمدخلات</h2>
+      ${c.storage.length ? c.storage.map((s) => `<div class="row"><span class="label">${esc(s.name_ar)}</span><span class="value">${dec(s.quantity)}</span></div>`).join('') : '<p class="empty">المخزن فارغ.</p>'}
+      ${(p.inputs || []).length ? `<h3>المدخلات المطلوبة لكل ساعة</h3>${p.inputs.map((i) => `<div class="row"><span class="label">${esc(i.name)}</span><span class="value">${dec(i.needed_per_hour)} (لديك ${dec(i.have)})</span></div>`).join('')}` : '<p class="hint">هذا المنتج لا يحتاج مدخلات.</p>'}
+      <div class="actions" style="margin-top:10px;">
+        <button class="small-btn" data-action="collect">اجمع الإنتاج إلى مخزونك</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>انشر وظيفة</h2>
+      <p class="hint">اعرض وظيفة أو اطلب مديراً. الأجر يدفع كل ساعة من خزينة الشركة.</p>
+      <div class="form-grid">
+        <div><label for="job-wage">أجر الوظيفة</label><input id="job-wage" type="number" min="5" value="30"></div>
+        <div><label for="mgr-salary">راتب المدير</label><input id="mgr-salary" type="number" min="0" value="40"></div>
+      </div>
+      <div class="actions" style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+        <button class="small-btn" data-action="post-job">انشر وظيفة</button>
+        <button class="small-btn" data-action="post-manager">اطلب مديراً</button>
+      </div>
+      ${d.jobs.manager_listings.length ? `<h3>عروض إدارة</h3>${d.jobs.manager_listings.map((l) => `<div class="row"><span class="label">${esc(l.company)}</span><span class="value">${num(l.salary)}</span><button class="small-btn" data-action="take-manager" data-id="${l.id}">اقبل</button></div>`).join('')}` : ''}
+    </div>
+    ${jobBoardCard(d)}`;
+}
+
+/* the job market belongs to everyone, not only to owners */
+function jobBoardCard(d) {
+  const j = d.jobs || {};
+  const mine = new Set((j.my_listings || []).map((l) => l.id));
+  const listings = j.listings || [];
+  const apps = j.applications || [];
+  const contracts = j.my_contracts || [];
+  const received = j.received || [];
+  const labels = { pending: 'بالانتظار', accepted: 'مقبول', rejected: 'مرفوض', withdrawn: 'مسحوب' };
+  return `<div class="card">
+    <h2>سوق العمل</h2>
+    <p class="hint">الشركات تنشر وظائف بأجر معلن، والقائد يتقدّم. الأجر يدفع كل ساعة من خزينة الشركة.</p>
+    <h3>وظائف معروضة</h3>
+    ${listings.length ? listings.map((l) => `<div class="row">
+      <span class="label">${esc(l.company)} — أجر ${num(l.wage)} · ${num(l.slots)} مقعد</span>
+      <span class="value">${mine.has(l.id) ? '<span class="tag">وظيفتك</span>' : `<button class="small-btn" data-action="apply-job" data-id="${l.id}">تقدّم</button>`}</span>
+    </div>`).join('') : '<p class="empty">لا وظائف معروضة الآن.</p>'}
+    ${received.length ? `<h3>تقديمات على وظائفك</h3>${received.map((a) => `<div class="row">
+      <span class="label">${esc(a.applicant || '—')} · المستوى ${num(a.level)} · أجر ${num(a.wage)}</span>
+      <span class="value"><button class="small-btn" data-action="accept-application" data-id="${a.id}">وظّف</button>
+      <button class="small-btn danger-btn" data-action="reject-application" data-id="${a.id}">ارفض</button></span>
+    </div>`).join('')}` : ''}
+    ${apps.length ? `<h3>تقديماتك</h3>${apps.map((a) => `<div class="row"><span class="label">${esc(a.company || '')}</span><span class="value">${labels[a.status] || esc(a.status)}</span></div>`).join('')}` : ''}
+    ${contracts.length ? `<h3>عقودك</h3>${contracts.map((c) => `<div class="row"><span class="label">${esc(c.company || '')} · أجر ${num(c.wage)}</span><span class="value">${date(c.end_at)}</span></div>`).join('')}` : ''}
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ market */
+function viewMarket(d) {
+  const rows = d.market.resources.map((r) => `
+    <div class="item">
+      <div class="title">${r.icon || ''} ${esc(r.name_ar)}</div>
+      <div class="sub">أساس ${num(r.base_price)} · أعلى طلب ${num(r.best_bid)} · أقل عرض ${num(r.best_ask)} · آخر صفقة ${num(r.last_price)}</div>
+      <div class="sub">لديك ${dec(r.held)}</div>
+      <div class="actions">
+        <input class="qty-in" data-res="${r.code}" type="number" min="1" placeholder="كمية" style="max-width:90px;">
+        <input class="price-in" data-res="${r.code}" type="number" min="1" placeholder="سعر" style="max-width:90px;" value="${r.best_ask || r.base_price}">
+        <button class="small-btn" data-action="buy" data-id="${r.code}">شراء</button>
+        <button class="small-btn" data-action="sell" data-id="${r.code}">بيع</button>
+      </div>
+    </div>`).join('');
+
+  return `
+    <p class="purpose">السوق: اشترِ ما تحتاجه وبع ما تنتجه. كل صفقة يمرّرها الخادم.</p>
+    <div class="card">
+      <h2>السوق</h2>
+      <p class="hint">عمولة السوق ${pct(d.ticks.config.market_fee)} تذهب لخزينة الدولة. الطلبات تُنفَّذ فوراً عند التوافق.</p>
+      <div class="list">${rows}</div>
+    </div>
+    <div class="card">
+      <h2>أوامري المفتوحة</h2>
+      ${d.market.my_orders.length ? d.market.my_orders.map((o) => `
+        <div class="row">
+          <span class="label">${o.side === 'buy' ? 'شراء' : 'بيع'} ${esc(o.name_ar)} بسعر ${num(o.price)} · متبقٍ ${dec(o.remaining)}</span>
+          <button class="small-btn danger-btn" data-action="cancel-order" data-id="${o.id}">إلغاء</button>
+        </div>`).join('') : '<p class="empty">لا أوامر مفتوحة.</p>'}
+    </div>
+    <div class="card">
+      <h2>آخر الصفقات</h2>
+      ${d.market.fills.length ? d.market.fills.map((f) => `<div class="row"><span class="label">${f.side === 'buy' ? 'شراء' : 'بيع'} ${esc(f.name_ar)} · ${dec(f.quantity)}</span><span class="value">${num(f.price)}</span></div>`).join('') : '<p class="empty">لا صفقات بعد.</p>'}
+    </div>`;
+}
+
+/* drawn unit marks: one colour, one stroke weight, readable at 16px.
+   infantry is a standing figure with a rifle; armour is a tracked hull with a turret. */
+function unitIcon(code) {
+  const common = 'class="uicon" style="width:1.35em;height:1.35em;vertical-align:-0.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const paths = {
+    infantry: '<circle cx="9.5" cy="5" r="2"/><path d="M9.5 7v7"/><path d="M9.5 14l-3 7"/><path d="M9.5 14l3 7"/><path d="M6 9.5l11-2"/><path d="M6 9.5l-1.5 3"/>',
+    armor: '<rect x="4" y="11" width="16" height="5" rx="1"/><rect x="3" y="16.5" width="18" height="3" rx="1.5"/><circle cx="7.5" cy="18" r="1"/><circle cx="12" cy="18" r="1"/><circle cx="16.5" cy="18" r="1"/><rect x="8.5" y="7" width="6" height="4" rx="0.8"/><path d="M14.5 8.5H21"/>',
+    artillery: '<circle cx="8" cy="18" r="2.4"/><circle cx="16" cy="18" r="2.4"/><path d="M8 15.6l2-5.6h6l2 5.6"/><path d="M10 10l9-6"/>',
+    naval: '<path d="M3 15h18l-2.5 4.5h-13z"/><path d="M8 15V9h8v6"/><path d="M12 9V5"/>',
+    aircraft: '<path d="M12 3l2 6h6l-5 4 1.5 8-4.5-3-4.5 3L9 13 4 9h6z"/>'
+  };
+  const body = paths[code] || paths.infantry;
+  return `<svg ${common}>${body}</svg>`;
+}
+
+/* -------------------------------------------------------------------- army */
+
+/* weapon art: a silhouette drawn from the weapon's own shape */
+const WEAPON_PATHS = {
+  knife:  'M8 22 L30 6 L34 10 L14 26 Z M10 24 L6 28 L8 30 L12 26 Z',
+  pistol: 'M10 10 h26 v6 h-6 l-2 4 h-4 l-2 -4 h-6 z M30 16 h6 v3 h-6 z M14 16 h6 v10 h-4 z',
+  rifle:  'M4 16 h40 v5 h-40 z M44 14 h10 v4 h-10 z M16 21 h8 v6 h-8 z M26 21 h6 v3 h-6 z M10 21 l-4 6 h4 z',
+  sniper: 'M2 17 h48 v4 h-48 z M50 15 h12 v3 h-12 z M18 21 h6 v6 h-6 z M24 13 h12 v3 h-12 z M34 9 h4 v4 h-4 z',
+  tank:   'M6 20 h40 v8 h-40 z M12 14 h22 v6 h-22 z M46 18 h12 v4 h-12 z M14 28 h6 v3 h-6 z M32 28 h6 v3 h-6 z',
+  plane:  'M4 17 h44 v4 h-44 z M20 10 h10 v6 h-10 z M20 22 h10 v6 h-10 z M48 15 h10 v8 h-10 z M10 13 h6 v3 h-6 z'
+};
+
+function weaponArt(code) {
+  const path = WEAPON_PATHS[code] || WEAPON_PATHS.rifle;
+  return `<svg class="wart" viewBox="0 0 64 34" aria-hidden="true">
+    <path d="${path}" fill="#2c333c" stroke="#c8a25c" stroke-width="1.2" stroke-linejoin="round"></path>
+  </svg>`;
+}
+
+
+function viewSkills() {
+  const sk = state.skills;
+  if (!sk) return '';
+  const rows = sk.skills || [];
+  const econ = rows.filter((x) => x.kind === 'economic');
+  const war = rows.filter((x) => x.kind === 'war');
+  const row = (x) => `
+    <div class="item">
+      <div class="title">${esc(x.name_ar)} <span class="sub">مستوى ${num(x.level)}/${num(x.max_level)}</span></div>
+      <div class="sub">${esc(x.description_ar)}</div>
+      <div class="sub">الآن ${num(x.value)}${esc(x.unit_ar || '')}${x.next_value != null ? ` · التالي ${num(x.next_value)}${esc(x.unit_ar || '')}` : ' · أعلى مستوى'}</div>
+      <div class="actions">
+        ${x.locked
+          ? `<span class="sub">يُفتح عند المستوى ${num(x.unlock_level)}</span>`
+          : (x.next_cost == null
+            ? '<span class="sub">مكتمل</span>'
+            : `<button class="small-btn" data-action="skill-upgrade" data-id="${x.code}" ${x.affordable ? '' : 'disabled'}>ارفع · ${num(x.next_cost)} نقطة</button>`)}
+      </div>
+    </div>`;
+  return `<div class="card">
+    <h2>المهارات</h2>
+    <div class="sub">نقاطك: ${num(sk.points)} من ${num(sk.points_earned)} · تُصرف ${num(sk.points_spent)} · كل مستوى لاعب يمنحك ٤ نقاط</div>
+    <h3 class="sec">اقتصادية</h3>
+    <div class="list">${econ.map(row).join('')}</div>
+    <h3 class="sec">حربية</h3>
+    <div class="list">${war.map(row).join('')}</div>
+  </div>`;
+}
+
+function combatStats() {
+  const c = state.combat;
+  if (!c) return '';
+  const w = c.weapon;
+  return `<div class="card">
+    <h2>القتال</h2>
+    <p class="hint">كل رقم هنا من الخادم: الصحة في المعركة من مهارة الصحة، والضرر من الهجوم والسلاح والذخيرة والرتبة.</p>
+    <div class="kv-grid">
+      <div class="kv"><div class="k">الصحة في المعركة</div><div class="v">${num(c.health)}</div></div>
+      <div class="kv"><div class="k">الهجوم</div><div class="v">${num(c.attack)}</div></div>
+      <div class="kv"><div class="k">الدقة</div><div class="v">${num(c.precision)}٪</div></div>
+      <div class="kv"><div class="k">فرصة الحرج</div><div class="v">${num(c.crit_chance)}٪</div></div>
+      <div class="kv"><div class="k">الدرع</div><div class="v">${num(c.armor)}</div></div>
+      <div class="kv"><div class="k">المراوغة</div><div class="v">${num(c.dodge)}٪</div></div>
+    </div>
+    <div class="sub">${w
+      ? `في يدك: ${esc(w.name_ar)} · الحالة ${num(w.condition)}٪ · ${c.loaded ? `مذخّر ${esc(ammoName(c.ammo_code))} (${num(c.ammo)})` : 'بلا ذخيرة، فالضربة ٤٠ فقط بلا حرج'}`
+      : 'لا سلاح في يدك، فالضربة ٤٠ فقط.'}</div>
+  </div>`;
+}
+
+function ammoName(code) {
+  return ({ light_ammo: 'ذخيرة خفيفة', ammo: 'ذخيرة', heavy_ammo: 'ذخيرة ثقيلة' })[code] || '';
+}
+
+function viewWeapons() {
+  const a = state.combat || {};
+  const weapons = a.weapons || [];
+  const ammo = (state.arsenal && state.arsenal.ammo) || [];
+  const crates = a.crates || {};
+  const ammoLine = ammo.length
+    ? ammo.map((x) => `${esc(x.name_ar)} ${num(x.quantity)}`).join(' · ')
+    : 'لا ذخيرة في المخزن';
+  return `<div class="card">
+    <h2>الأسلحة (${num(weapons.length)})</h2>
+    <p class="hint">كل سلاح له حالة تنقص مع كل ضربة. السلاح المنكسر يبقى في مخزونك خردةً، ولا يُستخدم حتى تجهّز غيره.</p>
+    <div class="sub">الذخيرة: ${ammoLine}</div>
+    ${weapons.length ? `<div class="list">
+      ${weapons.map((w) => `
+        <div class="item">
+          <div class="wart-wrap">${weaponArt(w.code)}</div>
+          <div class="title">${esc(w.name_ar)} ${w.equipped ? '<span class="tag good">في يدك</span>' : ''} ${w.broken ? '<span class="tag bad">منكسر</span>' : ''}</div>
+          <div class="sub">ضرر ${num(w.damage_min)}–${num(w.damage_max)} · حرج ${num(w.crit_min)}–${num(w.crit_max)}٪ · الحالة ${num(w.condition)}٪${w.ammo_code ? ' · يحتاج ' + esc(ammoName(w.ammo_code)) : ' · لا يحتاج ذخيرة'}</div>
+          ${(!w.equipped && !w.broken && w.condition > 0)
+            ? `<div class="actions"><button class="small-btn" data-action="equip-weapon" data-id="${w.id}">جهّزه</button></div>` : ''}
+        </div>`).join('')}
+    </div>` : '<p class="empty">لا سلاح بعد. الأسلحة تأتي من الصناديق والغنائم.</p>'}
+    <h3>الصناديق</h3>
+    <div class="row"><span class="label">صناديق عادية</span><span class="value">${num(crates.crate || 0)}</span>
+      ${Number(crates.crate || 0) > 0 ? `<button class="small-btn" data-action="open-crate" data-id="crate">افتح</button>` : ''}</div>
+    <div class="row"><span class="label">صناديق نخبوية</span><span class="value">${num(crates.elite_crate || 0)}</span>
+      ${Number(crates.elite_crate || 0) > 0 ? `<button class="small-btn" data-action="open-crate" data-id="elite_crate">افتح</button>` : ''}</div>
+    <p class="hint">الصندوق يفتح على سلاح باحتمال ٣٠٪، وإلا فرصاص خردة.</p>
+  </div>`;
+}
+
+function viewArmy(d) {
+  const units = d.army.units;
+  return `
+    <div class="card">
+      <h2>الوحدة العسكرية</h2>
+      <p class="hint">الوحدات تُشترى في العاصمة، وتُنشر في منطقة تملكها، ثم تهجم على منطقة مجاورة.</p>
+      <div class="list">
+        ${d.army.types.map((t) => `
+          <div class="item">
+            <div class="title">${unitIcon(t.code)}</div>
+            <div class="sub">هجوم ${num(t.attack)} · دفاع ${num(t.defense)} · صحة ${num(t.health)} · السعر ${num(t.cost)}</div>
+            <div class="actions">
+              <input class="qty-in" data-unit="${t.code}" type="number" min="1" max="20" value="1" style="max-width:80px;">
+              <button class="small-btn" data-action="buy-unit" data-id="${t.code}">اشترِ</button>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    ${combatStats()}
+    ${viewWeapons()}
+    ${mercenaryCard()}
+    <div class="card">
+      <h2>وحداتي (${num(units.length)}/${num(d.army.max_units)})</h2>
+      ${units.length ? units.map((u) => `
+        <div class="item">
+          <div class="title">${unitIcon(u.unit_type || u.type || 'infantry')}</div>
+          <div class="sub">${esc(u.region_name)} · الصحة ${num(u.health)} · المعنويات ${num(u.morale)} · الإمداد ${num(u.supply)}</div>
+          <div class="actions">
+            <select class="region-pick" data-unit="${u.id}">
+              ${((state.world && state.world.my_regions) || []).filter((r) => r.mine).map((r) => `<option value="${r.id}">${regionLabel(r)}</option>`).join('')}
+            </select>
+            <button class="small-btn" data-action="deploy-unit" data-id="${u.id}">انشر</button>
+          </div>
+        </div>`).join('') : '<p class="empty">لا وحدات. اشترِ وحدة مشاة أولاً.</p>'}
+    </div>
+    ${unitGroupCard(d)}
+    ${battlesCard(d)}`;
+}
+
+/* ----------------------------------------------------------------- politics */
+function viewPolitics(d) {
+  const p = d.politics;
+  const election = p.elections[0];
+  return `
+    <p class="purpose">دولة مواطنتك: من يحكمها، ومتى الانتخابات، وما تدفعه من ضرائب.</p>
+    <div class="card">
+      <h2>السياسة ${countryFlag(d, d.me.country_id)}</h2>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">نظام الحكم</div><div class="v">${govType(d.me.government_type)}</div></div>
+        <div class="kv"><div class="k">مقاعد حزبي</div><div class="v">${num(p.my_seats)}</div></div>
+      </div>
+      <h3>الرئيس والوزراء</h3>
+      ${p.officials.length ? p.officials.map((o) => `<div class="row"><span class="label">${office(o.office_code)}${o.department ? ' — ' + esc(o.department) : ''}</span><span class="value">${esc(o.name)}</span></div>`).join('') : '<p class="empty">لا مناصب مشغولة بعد.</p>'}
+    </div>
+
+    <div class="card">
+      <h2>خزينة الدولة</h2>
+      <p class="hint">خزينة الدولة تدفع رواتب المرتزقة وتكاليف الأوامر. التمويل من مالك أنت، بمبلغ تختاره.</p>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">الخزينة</div><div class="v">${num((state.treasury || {}).treasury)}</div></div>
+        <div class="kv"><div class="k">رصيدك</div><div class="v">${num((state.treasury || {}).wallet)}</div></div>
+      </div>
+      ${(state.treasury || {}).can_fund ? `
+      <div class="actions" style="display:flex; gap:8px; margin-top:10px;">
+        <input id="treasury-amount" type="number" min="1" value="10000" style="max-width:140px;">
+        <button class="small-btn" data-action="fund-treasury">موّل الخزينة</button>
+      </div>` : '<p class="hint">التمويل لمن يشغل منصباً في الدولة.</p>'}
+    </div>
+
+    <div class="card">
+      <h2>الأحزاب</h2>
+      ${p.parties.length ? p.parties.map((x) => `<div class="row"><span class="label">${esc(x.name)} — ${esc(x.leader || '')} · ${num(x.members)} عضو</span><span class="value">${num(x.seats)} مقعد</span><button class="small-btn" data-action="join-party" data-id="${x.id}">انضم</button></div>`).join('') : '<p class="empty">لا أحزاب بعد.</p>'}
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="full"><label for="party-name">اسم الحزب الجديد</label><input id="party-name" type="text" maxlength="40" placeholder="مثال: حزب النهضة"></div>
+      </div>
+      <button class="small-btn" style="margin-top:8px;" data-action="register-party">أسّس حزباً</button>
+    </div>
+
+    ${p.elections.length ? p.elections.map((election) => `
+    <div class="card">
+      <h2>${election.election_type === 'congress' ? 'انتخابات الكونغرس' : 'انتخابات الرئاسة'} — الجولة ${num(election.round)}</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;">ينتهي ${date(election.ends_at)} · ${election.my_vote ? 'صوّتت' : 'لم تصوّت'}</div>
+      ${election.candidates.length ? election.candidates.map((c) => `
+        <div class="row">
+          <span class="label">${esc(c.name)}${c.party ? ' — ' + esc(c.party) : ''}</span>
+          <span class="value">${num(c.votes)}</span>
+          ${election.status === 'open' && !election.my_vote ? `<button class="small-btn" data-action="vote" data-id="${c.id}" data-election="${election.id}">صوّت</button>` : ''}
+        </div>`).join('') : '<p class="empty">لا مرشحين.</p>'}
+      <div class="actions">
+        ${election.my_candidacy ? '<span class="tag good">أنت مرشح</span>' : `<button class="small-btn" data-action="candidacy" data-id="${election.id}">ترشّح</button>`}
+      </div>
+    </div>`).join('') : '<div class="card"><h2>الاقتراع</h2><p class="empty">لا اقتراع مفتوح الآن.</p></div>'}
+
+    <div class="card">
+      <h2>مقاعد الكونغرس</h2>
+      ${p.congress.length ? p.congress.map((c) => `<div class="row"><span class="label">${esc(c.party)}</span><span class="value">${num(c.seats)}</span></div>`).join('') : '<p class="empty">لم يُنتخب كونغرس بعد.</p>'}
+    </div>
+
+    <div class="card">
+      <h2>الاقتراحات</h2>
+      ${p.proposals.length ? p.proposals.map((x) => `
+        <div class="item">
+          <div class="title">${proposalTitle(x)}</div>
+          <div class="sub">نعم ${num(x.yes)} · لا ${num(x.no)} · العتبة ${pct(x.threshold)} · يغلق ${date(x.closes_at)}</div>
+          ${x.my_vote ? `<div class="sub">تصويتك: ${voteWord(x.my_vote)}</div>` : `<div class="actions">
+            <button class="small-btn" data-action="vote-proposal" data-id="${x.id}" data-vote="yes">نعم</button>
+            <button class="small-btn" data-action="vote-proposal" data-id="${x.id}" data-vote="no">لا</button>
+          </div>`}
+        </div>`).join('') : '<p class="empty">لا اقتراحات جارية.</p>'}
+      ${p.can_propose ? `
+        <h3>اقتراح جديد</h3>
+        <div class="form-grid">
+          <div><label for="tax-type">الضريبة</label>
+            <select id="tax-type">
+              <option value="income">الدخل</option>
+              <option value="company_production">إنتاج الشركات</option>
+              <option value="market">السوق</option>
+              <option value="import">الاستيراد</option>
+            </select>
+          </div>
+          <div><label for="tax-rate">النسبة ٪</label><input id="tax-rate" type="number" min="0" max="50" value="5"></div>
+          <div class="full"><label for="gov-type">أو تغيير نظام الحكم</label>
+            <select id="gov-type">
+              <option value="">— لا تغيير —</option>
+              <option value="republic">جمهورية</option>
+              <option value="parliamentary">برلماني</option>
+              <option value="monarchy">ملكي</option>
+              <option value="military">عسكري</option>
+              <option value="federation">فدرالي</option>
+            </select>
+          </div>
+        </div>
+        <button class="small-btn" style="margin-top:8px;" data-action="propose">قدّم الاقتراح</button>` : '<p class="hint">تقديم الاقتراحات لأعضاء الكونغرس والرئيس.</p>'}
+    </div>`;
+}
+
+function govType(t) {
+  return ({ republic: 'جمهورية', parliamentary: 'برلماني', monarchy: 'ملكي', military: 'عسكري', federation: 'فدرالي' })[t] || t;
+}
+function office(o) {
+  return ({ president: 'الرئيس', vice_president: 'نائب الرئيس', minister: 'وزير', congress_member: 'عضو كونغرس', military_leader: 'قائد عسكري' })[o] || o;
+}
+function voteWord(v) { return ({ yes: 'نعم', no: 'لا', abstain: 'ممتنع' })[v] || v; }
+function proposalTitle(p) {
+  if (p.proposal_type === 'tax') return `اقتراح ضريبة ${p.proposal.tax_type} بنسبة ${pct(p.proposal.rate)}`;
+  if (p.proposal_type === 'government_type') return `تغيير نظام الحكم إلى ${govType(p.proposal.government_type)}`;
+  return `اقتراح ${p.proposal_type}`;
+}
+
+/* --------------------------------------------------------------- diplomacy */
+function viewDiplomacy(d) {
+  const dip = d.diplomacy;
+  const others = ((state.world && state.world.countries) || []).filter((c) => c.id !== d.me.country_id);
+  return `
+    <p class="purpose">علاقات دولتك بالدول الأخرى: حلف، حرب، أو ميثاق دفاع.</p>
+    <div class="card">
+      <h2>الدبلوماسية</h2>
+      ${dip.can_act ? '' : '<p class="hint">التحرك الدبلوماسي للرئيس أو الوزراء المصرح لهم.</p>'}
+      <h3>علاقات قائمة</h3>
+      ${dip.relations.length ? dip.relations.map((r) => `<div class="row"><span class="label">${relation(r.type)} — ${esc(r.a)} / ${esc(r.b)}</span><span class="value">${r.ends_at ? date(r.ends_at) : '—'}</span><button class="small-btn danger-btn" data-action="break-relation" data-id="${r.id}">فسخ</button></div>`).join('') : '<p class="empty">لا علاقات.</p>'}
+      <h3>عروض معلّقة</h3>
+      ${dip.proposals.length ? dip.proposals.map((p) => `
+        <div class="item">
+          <div class="title">${relation(p.proposal.type)}</div>
+          <div class="sub">من ${esc(p.from)} إلى ${esc(p.to)} · ${p.status}</div>
+          ${p.incoming ? `<div class="actions">
+            <button class="small-btn" data-action="respond-diplomacy" data-id="${p.id}" data-accept="1">قبول</button>
+            <button class="small-btn danger-btn" data-action="respond-diplomacy" data-id="${p.id}" data-accept="0">رفض</button>
+          </div>` : ''}
+        </div>`).join('') : '<p class="empty">لا عروض معلّقة.</p>'}
+    </div>
+    <div class="card">
+      <h2>عرض جديد</h2>
+      <div class="form-grid">
+        <div><label for="dip-country">الدولة</label>
+          <select id="dip-country">${others.map((c) => `<option value="${c.id}">${esc(c.name_ar)}</option>`).join('')}</select>
+        </div>
+        <div><label for="dip-type">النوع</label>
+          <select id="dip-type">
+            <option value="ceasefire">هدنة</option>
+            <option value="non_aggression">عدم اعتداء</option>
+            <option value="trade">اتفاق تجاري</option>
+            <option value="alliance">تحالف</option>
+            <option value="mutual_defense">دفاع مشترك</option>
+            <option value="sworn_enemy">عدو لدود</option>
+          </select>
+        </div>
+      </div>
+      <button class="small-btn" style="margin-top:8px;" data-action="propose-diplomacy">أرسل العرض</button>
+    </div>
+    <div class="card">
+      <h2>الاحتلال والمقاومة</h2>
+      ${d.occupations.length ? d.occupations.map((o) => `
+        <div class="item">
+          <div class="title">${esc(o.region_name)}</div>
+          <div class="sub">المحتلة: ${esc(o.occupier)} · الأصلية: ${esc(o.original)}</div>
+          <div class="sub">المقاومة ${num(o.resistance)}٪</div>
+          <div class="bar"><span style="width:${Number(o.resistance)}%"></span></div>
+          ${o.uprising ? `<div class="sub">انتفاضة جارية تنتهي ${date(o.uprising.ends_at)}</div>` : `
+          <div class="actions">
+            <input id="resist-amount" type="number" min="50" value="200" style="max-width:110px;">
+            <button class="small-btn" data-action="support-resistance" data-id="${o.id}">ادعم المقاومة</button>
+            <button class="small-btn" data-action="start-uprising" data-id="${o.id}">أعلن انتفاضة</button>
+          </div>`}
+        </div>`).join('') : '<p class="empty">لا مناطق محتلة.</p>'}
+    </div>`;
+}
+
+function relation(t) {
+  return ({ alliance: 'تحالف', non_aggression: 'عدم اعتداء', mutual_defense: 'دفاع مشترك', trade: 'اتفاق تجاري', sworn_enemy: 'عدو لدود', war: 'حرب', ceasefire: 'هدنة' })[t] || t;
+}
+
+/* ---------------------------------------------------------------- missions */
+function viewMissions(d) {
+  const block = (list, title) => `
+    <div class="card">
+      <h2>${title}</h2>
+      ${list.length ? list.map((m) => `
+        <div class="item">
+          <div class="title">${esc(m.title)}</div>
+          <div class="sub">${esc(m.description)}</div>
+          <div class="bar"><span style="width:${Math.min(100, (m.progress / m.target) * 100)}%"></span></div>
+          <div class="sub">${num(m.progress)} / ${num(m.target)} · ${num(m.reward_xp)} خبرة</div>
+          ${m.status === 'completed' ? `<div class="actions"><button class="small-btn" data-action="claim-mission" data-id="${m.id}">استلم المكافأة</button></div>` : ''}
+          ${m.status === 'claimed' ? '<div class="sub ok">تم الاستلام</div>' : ''}
+        </div>`).join('') : '<p class="empty">لا مهام.</p>'}
+    </div>`;
+  return block(d.missions.daily, 'المهام اليومية') + block(d.missions.weekly, 'المهام الأسبوعية');
+}
+
+/* ----------------------------------------------------------------- profile */
+function viewProfile(d) {
+  const me = d.me;
+  const xpForLevel = Number(me.xp) - Number(me.xp_this_level);
+  const xpNeed = Number(me.xp_next_level);
+  const pctDone = xpNeed > 0 ? Math.min(100, (xpForLevel / xpNeed) * 100) : 0;
+  return `
+    <p class="purpose">ملفك: مستواك وخبرتك وأموالك وما تملكه.</p>
+    ${state.rank ? `<div class="card">
+      <h2>الرتبة العسكرية</h2>
+      <div class="kv"><div class="k">الرتبة</div><div class="v">${esc(state.rank.name_ar)}${state.rank.class_ar && state.rank.class_ar !== state.rank.name_ar ? ` <span class="sub">(${esc(state.rank.class_ar)})</span>` : ''}</div></div>
+      <div class="kv"><div class="k">مكافأة الضرر</div><div class="v">+${dec(state.rank.damage_bonus)}٪</div></div>
+      <div class="kv"><div class="k">إجمالي ضررك</div><div class="v">${num(Math.round(state.rank.lifetime_damage))}</div></div>
+      ${state.rank.next_name_ar ? `<div class="kv"><div class="k">الرتبة التالية</div><div class="v">${esc(state.rank.next_name_ar)} عند ${num(Math.round(state.rank.next_at))}</div></div>` : '<p class="hint">أعلى رتبة.</p>'}
+    </div>` : ''}
+    <p class="purpose">مهام يومية وأسبوعية تمنحك خبرة ومالاً عند إتمامها.</p>
+    <div class="card">
+      <h2>${esc(me.username)}</h2>
+      <div class="sub">${countryFlag(d, me.country_id)} ${govType(me.government_type)}</div>
+      <div class="bar"><span style="width:${pctDone}%"></span></div>
+      <div class="sub">المستوى ${num(me.level)} · ${num(me.xp)} خبرة · المتبقي للمستوى التالي ${num(Math.max(0, xpNeed - xpForLevel))}</div>
+      <div class="kv-grid" style="margin-top:10px;">
+        <div class="kv"><div class="k">الرصيد</div><div class="v">${num(me.wallet)}</div></div>
+        <div class="kv"><div class="k">الجنسية منذ</div><div class="v" style="font-size:12px;">${date(me.citizenship_since)}</div></div>
+      </div>
+    </div>
+
+    ${viewSkills()}
+    <div class="card">
+      <h2>السجل المالي</h2>
+      ${d.ledger.length ? d.ledger.map((l) => `<div class="row"><span class="label">${ledgerLabel(l.reference_type)} · ${l.wallet === 'player' ? 'شخصي' : 'شركة'}</span><span class="value" style="color:${Number(l.amount) >= 0 ? '#9fd3ad' : '#f0a6a2'}">${num(l.amount)}</span></div>`).join('') : '<p class="empty">لا حركات.</p>'}
+    </div>
+
+    <div class="card">
+      <h2>المتجر التجميلي</h2>
+      <p class="hint">تجميلي فقط: لا يمنح أي ميزة في الاقتصاد أو القتال.</p>
+      ${d.cosmetics.items.map((c) => `
+        <div class="row">
+          <span class="label">${esc(c.name_ar)}</span>
+          <span class="value">${num(c.price)}</span>
+          ${d.cosmetics.owned.includes(c.code)
+            ? `<button class="small-btn" data-action="equip-cosmetic" data-id="${c.code}">${me.equipped[c.category] === c.code ? 'مفعّل' : 'تفعيل'}</button>`
+            : `<button class="small-btn" data-action="buy-cosmetic" data-id="${c.code}">شراء</button>`}
+        </div>`).join('')}
+      <h3>العضوية المميزة</h3>
+      <p class="hint">ترفع الخبرة التي تكسبها. لا تعطي قوة ولا مالاً.</p>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">الحالة</div><div class="v">${(d.cosmetics.premium || {}).active ? 'مفعّلة' : 'غير مفعّلة'}</div></div>
+        <div class="kv"><div class="k">حتى</div><div class="v">${(d.cosmetics.premium || {}).until ? date(d.cosmetics.premium.until) : '—'}</div></div>
+        <div class="kv"><div class="k">السعر</div><div class="v">${num((d.cosmetics.premium || {}).price)} · ${num((d.cosmetics.premium || {}).days)} يوماً</div></div>
+        <div class="kv"><div class="k">الميزة</div><div class="v">+${num(10)}٪ خبرة</div></div>
+      </div>
+      <button class="small-btn" style="margin-top:8px;" data-action="buy-premium">${(d.cosmetics.premium || {}).active ? 'مدّد العضوية' : 'اشترِ العضوية'}</button>
+    </div>
+
+    <div class="card">
+      <h2>الترتيب</h2>
+      ${d.rankings.map((r, i) => `<div class="row"><span class="label">${num(i + 1)}. ${esc(r.name)}</span><span class="value">${num(r.level)}</span></div>`).join('')}
+    </div>
+    <p class="disclaimer">الحدود والمساحات في هذه الخريطة مبسطة لأغراض اللعب، ولا تمثل موقفاً سياسياً.</p>`;
+}
+
+function ledgerLabel(t) {
+  return ({
+    registration: 'رصيد البداية', company_fee: 'رسوم شركة', company_funding: 'تمويل شركة',
+    company_withdrawal: 'سحب من الشركة', wages: 'أجور', hiring_fee: 'رسوم توظيف',
+    unit_purchase: 'شراء وحدات', production_tax: 'ضريبة إنتاج', market_fill: 'صفقة سوق',
+    market_escrow: 'حجز أمر', market_refund: 'استرداد', market_cancel: 'إلغاء أمر',
+    market_expiry: 'انتهاء أمر', mission_reward: 'مكافأة مهمة', cosmetic: 'شراء تجميلي',
+    resistance_support: 'دعم المقاومة', citizenship: 'جنسية', storage_upgrade: 'توسيع مخزن'
+  })[t] || t;
+}
+
+
+
+/* --------------------------------------------------------------- mercenaries */
+function mercenaryCard() {
+  const m = (state.joinable && state.joinable.mercenary) || {};
+  const contracts = m.contracts || [];
+  const mine = m.my_enlistments || [];
+  return `<div class="card">
+    <h2>المرتزقة</h2>
+    <p class="hint">عقد من دولة تحارب، وأجره يدفعه خزانة تلك الدولة عند انضمامك إلى معركة لها. لا يُعرض عقد دولتك عليك.</p>
+    ${mine.length ? `<h3>عقودك الجارية</h3>${mine.map((e) => `
+      <div class="row"><span class="label">${esc(e.country_name)} · أجر ${num(e.wage)}</span>
+        <span class="value">متبقٍ ${num(e.battles_left)} معركة</span></div>`).join('')}` : ''}
+    <h3>عقود معروضة</h3>
+    ${contracts.length ? contracts.map((c) => `
+      <div class="item">
+        <div class="title">${esc(c.country_name)}</div>
+        <div class="sub">أجر ${num(c.wage)} عن المعركة · ${num(c.battles)} معركة</div>
+        <div class="actions">
+          ${c.own_country ? '<span class="tag">دولتك</span>'
+            : (c.enlisted ? '<span class="tag good">متعاقد</span>'
+              : `<button class="small-btn" data-action="enlist-mercenary" data-id="${c.id}">تعاقد</button>`)}
+        </div>
+      </div>`).join('') : '<p class="empty">لا عقود معروضة الآن.</p>'}
+    <h3>اعرض عقداً لدولتك</h3>
+    <p class="hint">لصاحب صلاحية الأوامر العسكرية: أنت تدفع الأجر من خزينة الدولة عند انضمام المرتزق إلى معركة.</p>
+    <div class="form-grid">
+      <div><label for="merc-wage">الأجر عن المعركة</label><input id="merc-wage" type="number" min="100" value="1000"></div>
+      <div><label for="merc-battles">عدد المعارك</label><input id="merc-battles" type="number" min="1" max="10" value="3"></div>
+    </div>
+    <div class="actions" style="margin-top:8px;"><button class="small-btn" data-action="post-mercenary">انشر العقد</button></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------- military unit group */
+function priorityLabel(x) {
+  return ({ low: 'منخفضة', medium: 'متوسطة', high: 'عالية' })[x] || (x || '');
+}
+
+function unitGroupCard(d) {
+  const g = state.myUnit || {};
+  const unit = g.unit;
+  if (!unit) {
+    const list = g.units || [];
+    return `<div class="card">
+      <h2>الوحدة العسكرية</h2>
+      <p class="hint">الوحدة اسم وقائد ومقاتلون. المعركة يحسمها ما تجمعه الوحدة من وحدات عسكرية، لا من يضغط أولاً.</p>
+      ${list.length ? `<h3>وحدات قائمة</h3>${list.map((x) => `
+        <div class="row"><span class="label">${esc(x.name)} — ${esc(x.country_name || '')} · ${num(x.members)} عضو</span>
+          <span class="value"><button class="small-btn" data-action="join-unit" data-id="${x.id}">انضم</button></span></div>`).join('')}` : '<p class="empty">لا وحدات بعد.</p>'}
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="full"><label for="unit-name">اسم وحدتك الجديدة</label><input id="unit-name" type="text" maxlength="40" placeholder="مثال: كتيبة النيل"></div>
+      </div>
+      <button class="small-btn" style="margin-top:8px;" data-action="create-unit">أنشئ وحدة</button>
+    </div>`;
+  }
+  const paper = (g.inventory || []).filter((i) => i.code === 'paper').reduce((a, i) => a + Number(i.quantity || 0), 0);
+  return `<div class="card">
+    <h2>${esc(unit.name)} ${unit.is_commander ? '<span class="tag good">أنت القائد</span>' : ''}</h2>
+    <p class="hint">الوحدة تقاتل بوحدات أعضائها: صحتها مجموع صحة وحداتهم، وضربها مجموع هجومها. أوراق الوحدة تدفع ثمن أمر الوحدة في المعركة.</p>
+    <div class="kv-grid">
+      <div class="kv"><div class="k">الدولة</div><div class="v">${esc(unit.country_name || '')}</div></div>
+      <div class="kv"><div class="k">القائد</div><div class="v">${esc(unit.commander || '—')}</div></div>
+      <div class="kv"><div class="k">المقاتلون</div><div class="v">${num((g.members || []).length)}</div></div>
+      <div class="kv"><div class="k">أوراق الوحدة</div><div class="v">${num(paper)}</div></div>
+      <div class="kv"><div class="k">الوحدات</div><div class="v">${num(unit.unit_count || 0)}</div></div>
+      <div class="kv"><div class="k">الصحة</div><div class="v">${num(unit.health || 0)}</div></div>
+      <div class="kv"><div class="k">الهجوم</div><div class="v">${num(unit.attack || 0)}</div></div>
+      <div class="kv"><div class="k">تكلفة الإعادة</div><div class="v">${num(unit.field_cost || 0)}</div></div>
+    </div>
+    <p class="hint">قوة الوحدة في المعركة هي مجموع وحدات أعضائها: صحتها مجموع صحتهم، وهجومها مجموع هجومهم.</p>
+    <h3>المقاتلون</h3>
+    ${(g.members || []).map((m) => `<div class="row"><span class="label">${esc(m.name || '')}</span><span class="value">${m.role === 'commander' ? 'قائد' : 'مقاتل'}</span></div>`).join('')}
+    <div class="actions" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <input id="unit-paper" type="number" min="1" value="10" style="max-width:110px;">
+      <button class="small-btn" data-action="fund-unit">موّل الوحدة بأوراق</button>
+      <button class="small-btn danger-btn" data-action="leave-unit">اترك الوحدة</button>
+    </div>
+    ${unit.is_commander ? `<h3>جند لوحدتك</h3>
+    <p class="hint">القائد يشتري بدائل ويهبط بها في منطقة تملكها دولتك، فيكون تعويض الخسارة خطوة واحدة.</p>
+    <div class="actions" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+      <select class="recruit-type">
+        ${((d && d.army && d.army.types) || []).map((t) => `<option value="${t.code}">${esc(t.name_ar)} — ${num(t.cost)}</option>`).join('')}
+      </select>
+      <input id="recruit-count" type="number" min="1" max="20" value="5" style="max-width:90px;">
+      <select class="recruit-region">
+        ${((g.regions) || []).map((r) => `<option value="${r.id}">${esc(r.name_ar)}</option>`).join('')}
+      </select>
+      <button class="small-btn" data-action="recruit-unit">جند</button>
+    </div>` : ''}
+  </div>`;
+}
+
+function ordersCard() {
+  const o = state.battleOrders || {};
+  const cfg = o.config || {};
+  const bs = o.battles || [];
+  if (!bs.length) return '';
+  return `<div class="card">
+    <h2>أوامر المعركة</h2>
+    <p class="hint">الأمر يرفع ضرر طرفك مدة ${num(cfg.window_minutes || 30)} دقيقة، ويكلّف أوراقاً من خزينة الدولة أو من أوراق وحدتك. يراه قادة الطرف الآخر.</p>
+    ${bs.map((b) => `
+      <div class="item">
+        <div class="title">${esc(b.region_name)} — ${b.my_side === 'attacker' ? 'مهاجم' : 'مدافع'}</div>
+        ${(b.orders || []).length
+          ? (b.orders || []).map((x) => `<div class="sub">${x.side === 'attacker' ? 'المهاجم' : 'المدافع'} · ${x.scope === 'country' ? 'أمر الدولة' : 'أمر وحدة' + (x.unit_name ? ' ' + esc(x.unit_name) : '')} · ${priorityLabel(x.priority)} · +${num(Math.round(Number(x.bonus) * 100))}٪ · ${esc(x.issuer || '')} · حتى ${date(x.expires_at)}${Number(x.damage_extra || 0) > 0 ? ` · أضاف ${num(x.damage_extra)} ضرراً` : ''}</div>`).join('')
+          : '<div class="sub">لا أوامر بعد.</div>'}
+        ${b.can_issue ? `<div class="actions" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <select class="order-priority" data-battle="${b.battle_id}">
+            <option value="low">منخفضة (+${num(5)}٪ · ${num(5)} أوراق)</option>
+            <option value="medium" selected>متوسطة (+${num(10)}٪ · ${num(10)} أوراق)</option>
+            <option value="high">عالية (+${num(15)}٪ · ${num(20)} ورقة)</option>
+          </select>
+          <select class="order-scope" data-battle="${b.battle_id}">
+            <option value="country">أمر الدولة (خزينة ${num(b.country_paper)})</option>
+            ${b.my_unit ? `<option value="unit">أمر وحدتي (${num(b.unit_paper)} ورقة)</option>` : ''}
+          </select>
+          <button class="small-btn" data-action="issue-order" data-id="${b.battle_id}">أصدر الأمر</button>
+        </div>` : '<p class="hint">إصدار الأوامر للقائد أو الرئيس أو وزير الدفاع.</p>'}
+      </div>`).join('')}
+  </div>`;
+}
+
+/* --------------------------------------------------------------- inventory */
+function viewInventory(d) {
+  const items = d.inventory || [];
+  const cards = items.map((i) => `
+    <div class="item-card">
+      <div class="item-qty">${num(i.quantity)}</div>
+      <div class="item-name">${esc(i.name_ar || i.code)}</div>
+      ${Number(i.locked) > 0 ? `<div class="item-locked">محتجز ${num(i.locked)}</div>` : ''}
+    </div>`).join('');
+  return `
+    <h2>المخزون</h2>
+    <p class="hint">ما تملكه من مواد. كل مادة هنا يعرضها الخادم من مخزونك الحقيقي.</p>
+    ${items.length ? `<div class="item-grid">${cards}</div>` : '<p class="empty">لا شيء في المخزون.</p>'}
+    <div class="card muted">
+      <div class="kv"><div class="k">المواد المختلفة</div><div class="v">${num(items.length)}</div></div>
+      <div class="kv"><div class="k">إجمالي الوحدات</div><div class="v">${num(items.reduce((a, i) => a + Number(i.quantity || 0), 0))}</div></div>
+    </div>`;
+}
+
+/* ----------------------------------------------------------------- battles */
+function viewBattles(d) {
+  const bs = d.battles || [];
+  const rows = bs.map((b) => `
+    <div class="card">
+      <div class="row"><span class="label">${esc(b.region_name || '')}</span><span class="value">${esc(statusLabel(b.status))}</span></div>
+      <div class="sub">${esc(b.attacker_name || '')} ضد ${esc(b.defender_name || '')}</div>
+      <div class="row"><span class="label">قوة المهاجم</span><span class="value">${num(Math.round(b.attacker_strength || 0))}</span></div>
+      <div class="row"><span class="label">قوة المدافع</span><span class="value">${num(Math.round(b.defender_strength || 0))}</span></div>
+      <div class="sub">${b.starts_at ? 'تبدأ ' + date(b.starts_at) : ''} ${b.ends_at ? '· تنتهي ' + date(b.ends_at) : ''}</div>
+    </div>`).join('');
+  const mine = ((state.myBattles && state.myBattles.battles) || []);
+  const myCard = mine.length ? `<div class="card">
+    <h2>معركتي</h2>
+    <p class="hint">حالك في المعركة: صحتك، وضرباتك، وما أصبته وتلقّيته. يبقى ظاهراً بعد نهاية المعركة. كل رقم من الخادم.</p>
+    ${mine.map((b) => `
+      <div class="item">
+        <div class="title">${esc(b.region_name)} — ${b.side === 'attacker' ? 'مهاجم' : 'مدافع'} ${b.status === 'active' ? '<span class="tag good">جارية</span>' : '<span class="tag">منتهية</span>'}</div>
+        <div class="sub">صحتك ${num(b.health)} من ${num(b.max_health)} · الجولات ${num(b.rounds)}</div>
+        <div class="bar"><span style="width:${Math.max(0, Math.min(100, Math.round((Number(b.health) / Math.max(1, Number(b.max_health))) * 100)))}%"></span></div>
+        <div class="kv-grid" style="margin-top:8px;">
+          <div class="kv"><div class="k">أصبته</div><div class="v">${num(b.damage_dealt)}</div></div>
+          <div class="kv"><div class="k">تلقّيته</div><div class="v">${num(b.damage_taken)}</div></div>
+          <div class="kv"><div class="k">ضربات</div><div class="v">${num(b.hits)}</div></div>
+          <div class="kv"><div class="k">حرجة</div><div class="v">${num(b.crits)}</div></div>
+          <div class="kv"><div class="k">ذخيرة صُرفت</div><div class="v">${num(b.ammo_used)}</div></div>
+          <div class="kv"><div class="k">صناديق</div><div class="v">${num(b.crates)}</div></div>
+        </div>
+        <div class="sub">قوة المهاجم ${num(b.attacker_strength)} · قوة المدافع ${num(b.defender_strength)} · ${b.status === 'active' ? 'تنتهي ' + date(b.ends_at) : 'انتهت ' + date(b.ends_at)}</div>
+      </div>`).join('')}
+  </div>` : '';
+  const jn = (state.joinable && state.joinable.battles) || [];
+  const joinCard = jn.length ? `<div class="card">
+    <h2>معارك تستطيع الانضمام إليها</h2>
+    <p class="hint">تقف مع دولتك في أي معركة تخوضها، بوحداتك وسلاحك وذخيرتك. الدولة تأخذ المنطقة إذا انتصر طرفها.</p>
+    ${jn.map((b) => `
+      <div class="item">
+        <div class="title">${esc(b.region_name)}</div>
+        <div class="sub">${esc(b.attacker_name)} ضد ${esc(b.defender_name)} · تنتهي ${date(b.ends_at)}</div>
+        <div class="sub">تقف ${b.side === 'attacker' ? 'مع المهاجم' : 'مع المدافع'}</div>
+        <div class="actions">
+          ${b.already_in ? '<span class="tag good">أنت فيها</span>'
+            : `<button class="small-btn" data-action="join-battle" data-id="${b.id}">انضم للمعركة</button>`}
+        </div>
+      </div>`).join('')}
+  </div>` : '';
+  return `
+    ${joinCard}
+    ${ordersCard()}
+    ${myCard}
+    <p class="purpose">المعارك الجارية والمنتهية على المناطق، وقوة كل طرف.</p>
+    <h2>المعارك</h2>
+    <div class="chip-row">
+      <span class="chip">الجارية <b>${num(bs.filter((b) => b.status === 'active').length)}</b></span>
+      <span class="chip">المنتهية <b>${num(bs.filter((b) => b.status !== 'active').length)}</b></span>
+    </div>
+    ${bs.length ? rows : '<p class="empty">لا معارك بعد.</p>'}
+    <div class="card muted">
+      <p class="hint">تبويبات اللعبة الأصلية: النشطة · السجل · المزادات · العقود. المزادات والعقود غير مبنية بعد.</p>
+    </div>`;
+}
+
+function statusLabel(s) {
+  return ({ active: 'جارية', resolved: 'منتهية', pending: 'بالانتظار', cancelled: 'ملغاة' })[s] || (s || '');
+}
+
+/* --------------------------------------------------------------- placeholders */
+function notBuilt(title, tabs) {
+  return `
+    <h2>${esc(title)}</h2>
+    <div class="card muted">
+      <p class="hint">هذه الشاشة غير مبنية بعد. تبويباتها في اللعبة الأصلية: ${tabs.map((t) => `<b>${esc(t)}</b>`).join(' · ')}.</p>
+    </div>`;
+}
+function viewParty() { return notBuilt('الحزب', ['Home', 'Members', 'Motions', 'Account', 'Donations', 'Transactions', 'Applications']); }
+function viewShop() { return notBuilt('المتجر', ['Home', 'Skins', 'Packs', 'Banners', 'Propositions']); }
+function viewNews() { return notBuilt('الأخبار', ['Articles', 'Write', 'Subscriptions']); }
+function viewRanks() { return notBuilt('التصنيفات', ['Citizens', 'Countries', 'Military Units', 'Alliances']); }
+function viewFeed() { return notBuilt('الموجز', ['Feed']); }
