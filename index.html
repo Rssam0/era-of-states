@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1114">
+<title>عصر الحرب</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css?v=52">
+</head>
+<body>
+<div id="app" class="app">
+
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="brand">
+        <span class="brand-mark">⚔</span>
+        <span class="brand-name">عصر الحرب</span>
+      </div>
+      <button id="logout" class="ghost-btn" hidden>خروج</button>
+    </div>
+    <div id="hud" class="hud" hidden></div>
+  </header>
+
+  <!-- entry -->
+  <section id="screen-entry" class="screen">
+    <div class="hero">
+      <h1>عصر الحرب</h1>
+      <p class="lede">اقتصاد، سياسة، وجيوش على خريطة واحدة دائمة. كل ما تراه هنا يحسبه الخادم، والمتصفح يعرضه فقط.</p>
+    </div>
+    <div class="card" id="auth-card">
+      <label for="email">البريد الإلكتروني أو اسم القائد</label>
+      <input id="email" type="text" autocomplete="username" placeholder="you@example.com أو اسم القائد">
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="٨ أحرف على الأقل">
+      <button id="signin-btn" class="primary-btn">دخول</button>
+      <button id="signup-btn" class="ghost-btn">إنشاء حساب</button>
+      <p class="hint">ادخل ببريدك أو باسم قائدك مع كلمة المرور. إنشاء حساب يحتاج بريداً، ويصلك عليه رابط تأكيد، وستبقى جلستك محفوظة على جهازك.</p>
+    </div>
+
+    <div class="card" id="character-card" hidden>
+      <label for="username">اسم القائد</label>
+      <input id="username" type="text" maxlength="20" autocomplete="nickname" placeholder="من ٢ إلى ٢٠ حرفاً">
+      <button id="enter-btn" class="primary-btn">ابدأ قائداً جديداً</button>
+      <hr>
+      <p class="hint">هل لك قائد سابق؟ أدخل اسمه ورمز الاستعادة الذي وصلك.</p>
+      <label for="claim-name">اسم القائد السابق</label>
+      <input id="claim-name" type="text" maxlength="20">
+      <label for="claim-code">رمز الاستعادة</label>
+      <input id="claim-code" type="text" maxlength="20">
+      <button id="claim-btn" class="ghost-btn">استعادة القائد</button>
+      <p id="entry-error" class="error" hidden></p>
+    </div>
+    <div class="card muted">
+      <h2>حالة العالم</h2>
+      <div id="world-teaser" class="kv-grid"></div>
+    </div>
+    <p class="disclaimer">الحدود والمساحات في هذه الخريطة مبسطة لأغراض اللعب، ولا تمثل موقفاً سياسياً.</p>
+  </section>
+
+  <!-- game -->
+  <main id="screen-game" class="screen" hidden>
+    <div id="status-strip" class="status-strip"></div>
+    <div id="onboard" class="onboard" hidden></div>
+    <div id="view" class="view"></div>
+  </main>
+
+  <nav id="tabs" class="tabs" hidden>
+    <button data-tab="map" data-label="الخريطة"><b>🗺</b><span>الخريطة</span></button>
+    <button data-tab="inventory"><b>📦</b><span>المخزون</span></button>
+    <button data-tab="army"><b>🛡</b><span>الوحدة</span></button>
+    <button data-tab="battles"><b>⚔</b><span>المعارك</span></button>
+    <button data-tab="market"><b>📈</b><span>السوق</span></button>
+    <button data-tab="company"><b>🏭</b><span>الشركات</span></button>
+  </nav>
+
+  <aside id="rail" class="rail" hidden>
+    <button data-tab="profile">التقدّم</button>
+    <button data-tab="shop">المتجر</button>
+    <button data-tab="news">الأخبار</button>
+    <button data-tab="politics">الدولة</button>
+    <button data-tab="party">الحزب</button>
+    <button data-tab="ranks">التصنيفات</button>
+    <button data-tab="missions">الأحداث</button>
+    <button data-tab="feed">الموجز</button>
+  </aside>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="config.js?v=52"></script>
+<script src="app-core.js?v=52"></script>
+<script src="app-map.js?v=52"></script>
+<script src="app-panels.js?v=52"></script>
+<script src="app-battle.js?v=52"></script>
+<script src="app-onboard.js?v=1"></script>
+</body>
+</html>
