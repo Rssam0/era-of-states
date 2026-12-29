@@ -168,19 +168,66 @@ function viewMarket(d) {
     </div>`;
 }
 
-/* drawn unit marks: one colour, one stroke weight, readable at 16px.
-   infantry is a standing figure with a rifle; armour is a tracked hull with a turret. */
+/* unit marks as small illustrations: filled shapes, three tones each, sitting on
+   their own badge so the eye lands on them before the numbers.
+   infantry reads as a person standing with a rifle, armour as a hull with a
+   turret and tracks. */
+const UNIT_ART = {
+  infantry: `
+    <ellipse cx="16" cy="28.4" rx="8.5" ry="1.7" fill="#0d1116" opacity=".55"/>
+    <path d="M12.2 19.5h3.2v8.4h-3.2z" fill="#33402f"/>
+    <path d="M16.6 19.5h3.2v8.4h-3.2z" fill="#3f4d38"/>
+    <path d="M10.8 12h10.4l1.4 8.6H9.6z" fill="#5c7048"/>
+    <path d="M10.8 12h4.2l-.9 8.6H9.6z" fill="#738d59"/>
+    <path d="M9.6 13.2l-2.2 6 2.6.7 2-6z" fill="#4d6040"/>
+    <path d="M22.2 13.2l2 5.2-2.6.8-2-5.4z" fill="#5c7048"/>
+    <circle cx="16" cy="9" r="3" fill="#c9a678"/>
+    <path d="M12.3 8.4a3.7 3.7 0 0 1 7.4 0z" fill="#3b4a33"/>
+    <path d="M11.7 8.4h8.6v1.3h-8.6z" fill="#2c3827"/>
+    <path d="M6.6 17.6l12.2-3.4.7 2.2-12.2 3.4z" fill="#8a6a3a"/>
+    <path d="M18.4 13.9l3.6-1 .6 2-3.6 1z" fill="#c8a25c"/>`,
+  armor: `
+    <ellipse cx="16" cy="28.2" rx="12.5" ry="2" fill="#0d1116" opacity=".55"/>
+    <rect x="3" y="21" width="26" height="6.4" rx="3.2" fill="#232a31"/>
+    <circle cx="8" cy="24.2" r="1.7" fill="#3f4c58"/>
+    <circle cx="13" cy="24.2" r="1.7" fill="#3f4c58"/>
+    <circle cx="19" cy="24.2" r="1.7" fill="#3f4c58"/>
+    <circle cx="24" cy="24.2" r="1.7" fill="#3f4c58"/>
+    <path d="M3.6 15h24.8l1 6.4H2.6z" fill="#4f6242"/>
+    <path d="M3.6 15h10.6l-.7 6.4H2.6z" fill="#64794f"/>
+    <path d="M10.6 8.8h11.6l1.8 6.4H9.4z" fill="#5c7048"/>
+    <path d="M10.6 8.8h5.4l-1.2 6.4h-4z" fill="#748d5a"/>
+    <rect x="21.4" y="10.2" width="9.2" height="2.6" rx="1.3" fill="#a8853f"/>
+    <rect x="21.4" y="10.2" width="9.2" height="1.1" rx=".5" fill="#e0c089"/>`,
+  artillery: `
+    <ellipse cx="16" cy="28" rx="11" ry="1.9" fill="#0d1116" opacity=".55"/>
+    <circle cx="9" cy="23.4" r="4.4" fill="#232a31"/>
+    <circle cx="9" cy="23.4" r="1.9" fill="#3f4c58"/>
+    <circle cx="21.6" cy="23.4" r="3.4" fill="#232a31"/>
+    <circle cx="21.6" cy="23.4" r="1.5" fill="#3f4c58"/>
+    <path d="M8 18.6l3.4-8h8.2l2 8z" fill="#55693f"/>
+    <path d="M8 18.6l3.4-8h3.4l-2 8z" fill="#6b8352"/>
+    <rect x="17" y="7.2" width="13" height="3" rx="1.5" transform="rotate(-24 17 7.2)" fill="#a8853f"/>
+    <rect x="17" y="7.2" width="13" height="1.2" rx=".6" transform="rotate(-24 17 7.2)" fill="#e0c089"/>`,
+  naval: `
+    <ellipse cx="16" cy="27.6" rx="12" ry="2" fill="#0d1116" opacity=".55"/>
+    <path d="M3.4 20.4h25.2l-3.4 6.2H6.8z" fill="#3f4f5e"/>
+    <path d="M3.4 20.4h12l-1.6 6.2H6.8z" fill="#556a7c"/>
+    <path d="M11 12.4h10l1.4 8H9.6z" fill="#4f6242"/>
+    <path d="M11 12.4h4.6l-.8 8H9.6z" fill="#64794f"/>
+    <rect x="15.2" y="6.4" width="1.8" height="6.4" fill="#a8853f"/>
+    <path d="M17.4 6.8l5 2.6-5 2.6z" fill="#c8a25c"/>`,
+  aircraft: `
+    <ellipse cx="16" cy="28" rx="10" ry="1.7" fill="#0d1116" opacity=".55"/>
+    <path d="M15.2 5.2l3.4 9.4 9 4.2v2.4l-9-1.6-1.6 6.2 3 2v1.8l-4.2-1.2-4.2 1.2v-1.8l3-2-1.6-6.2-9 1.6v-2.4l9-4.2z" fill="#5c7048"/>
+    <path d="M15.2 5.2l3.4 9.4 9 4.2v2.4l-9-1.6-1.6 6.2 3 2v1.8l-4.2-1.2z" fill="#3f4f3a"/>`
+};
+
 function unitIcon(code) {
-  const common = 'class="uicon" style="width:1.35em;height:1.35em;vertical-align:-0.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-  const paths = {
-    infantry: '<circle cx="9.5" cy="5" r="2"/><path d="M9.5 7v7"/><path d="M9.5 14l-3 7"/><path d="M9.5 14l3 7"/><path d="M6 9.5l11-2"/><path d="M6 9.5l-1.5 3"/>',
-    armor: '<rect x="4" y="11" width="16" height="5" rx="1"/><rect x="3" y="16.5" width="18" height="3" rx="1.5"/><circle cx="7.5" cy="18" r="1"/><circle cx="12" cy="18" r="1"/><circle cx="16.5" cy="18" r="1"/><rect x="8.5" y="7" width="6" height="4" rx="0.8"/><path d="M14.5 8.5H21"/>',
-    artillery: '<circle cx="8" cy="18" r="2.4"/><circle cx="16" cy="18" r="2.4"/><path d="M8 15.6l2-5.6h6l2 5.6"/><path d="M10 10l9-6"/>',
-    naval: '<path d="M3 15h18l-2.5 4.5h-13z"/><path d="M8 15V9h8v6"/><path d="M12 9V5"/>',
-    aircraft: '<path d="M12 3l2 6h6l-5 4 1.5 8-4.5-3-4.5 3L9 13 4 9h6z"/>'
-  };
-  const body = paths[code] || paths.infantry;
-  return `<svg ${common}>${body}</svg>`;
+  const art = UNIT_ART[code] || UNIT_ART.infantry;
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#1c232b;border:1px solid #313b47;box-shadow:inset 0 1px 0 rgba(200,162,92,.10);flex:0 0 auto;">
+    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">${art}</svg>
+  </span>`;
 }
 
 /* -------------------------------------------------------------------- army */
@@ -296,12 +343,14 @@ function viewArmy(d) {
       <p class="hint">الوحدات تُشترى في العاصمة، وتُنشر في منطقة تملكها، ثم تهجم على منطقة مجاورة.</p>
       <div class="list">
         ${d.army.types.map((t) => `
-          <div class="item">
-            <div class="title">${unitIcon(t.code)}</div>
-            <div class="sub">هجوم ${num(t.attack)} · دفاع ${num(t.defense)} · صحة ${num(t.health)} · السعر ${num(t.cost)}</div>
-            <div class="actions">
-              <input class="qty-in" data-unit="${t.code}" type="number" min="1" max="20" value="1" style="max-width:80px;">
-              <button class="small-btn" data-action="buy-unit" data-id="${t.code}">اشترِ</button>
+          <div class="item" style="display:flex;gap:10px;align-items:center;">
+            ${unitIcon(t.code)}
+            <div style="flex:1;min-width:0;">
+              <div class="sub">هجوم ${num(t.attack)} · دفاع ${num(t.defense)} · صحة ${num(t.health)} · السعر ${num(t.cost)}</div>
+              <div class="actions" style="margin-top:6px;">
+                <input class="qty-in" data-unit="${t.code}" type="number" min="1" max="20" value="1" style="max-width:80px;">
+                <button class="small-btn" data-action="buy-unit" data-id="${t.code}">اشترِ</button>
+              </div>
             </div>
           </div>`).join('')}
       </div>
@@ -312,14 +361,16 @@ function viewArmy(d) {
     <div class="card">
       <h2>وحداتي (${num(units.length)}/${num(d.army.max_units)})</h2>
       ${units.length ? units.map((u) => `
-        <div class="item">
-          <div class="title">${unitIcon(u.unit_type || u.type || 'infantry')}</div>
-          <div class="sub">${esc(u.region_name)} · الصحة ${num(u.health)} · المعنويات ${num(u.morale)} · الإمداد ${num(u.supply)}</div>
-          <div class="actions">
-            <select class="region-pick" data-unit="${u.id}">
-              ${((state.world && state.world.my_regions) || []).filter((r) => r.mine).map((r) => `<option value="${r.id}">${regionLabel(r)}</option>`).join('')}
-            </select>
-            <button class="small-btn" data-action="deploy-unit" data-id="${u.id}">انشر</button>
+        <div class="item" style="display:flex;gap:10px;align-items:center;">
+          ${unitIcon(u.unit_type || u.type || 'infantry')}
+          <div style="flex:1;min-width:0;">
+            <div class="sub">${esc(u.region_name)} · الصحة ${num(u.health)} · المعنويات ${num(u.morale)} · الإمداد ${num(u.supply)}</div>
+            <div class="actions" style="margin-top:6px;">
+              <select class="region-pick" data-unit="${u.id}">
+                ${((state.world && state.world.my_regions) || []).filter((r) => r.mine).map((r) => `<option value="${r.id}">${regionLabel(r)}</option>`).join('')}
+              </select>
+              <button class="small-btn" data-action="deploy-unit" data-id="${u.id}">انشر</button>
+            </div>
           </div>
         </div>`).join('') : '<p class="empty">لا وحدات. اشترِ وحدة مشاة أولاً.</p>'}
     </div>
