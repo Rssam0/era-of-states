@@ -525,3 +525,9 @@ h3.sec { margin: 14px 0 6px; font-size: 13px; color: var(--sand); font-weight: 7
     .hud .chip.stat .bar-mini { display: none; }
     .hud .chip.stat .cost { font-size: 10px; }
 }
+
+@media (max-width: 420px) {
+    .hud { gap: 4px; }
+    .hud .chip[data-tip="country"] { display: none; }
+    .hud .chip.stat b { font-size: 11px; }
+}
