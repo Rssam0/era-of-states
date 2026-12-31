@@ -531,3 +531,27 @@ h3.sec { margin: 14px 0 6px; font-size: 13px; color: var(--sand); font-weight: 7
     .hud .chip[data-tip="country"] { display: none; }
     .hud .chip.stat b { font-size: 11px; }
 }
+
+/* ---------------------------------------------------- phone layout rework
+   On a phone the boxes outweighed the numbers: every field sat in its own
+   bordered tile, so a card read as a grid of frames. This flattens the tiles
+   into plain rows, shrinks type one step, and gives the two numbers that
+   matter (treasury, manpower) their own line. Nothing is removed. */
+@media (max-width: 520px) {
+    .card { padding: 10px 11px; margin: 9px 0; border-radius: 10px; }
+    .card h2 { font-size: 14px; margin: 0 0 6px; }
+    .card h3 { font-size: 12.5px; margin: 10px 0 5px; }
+    .card p, .hint, .purpose, .sub { font-size: 12px; line-height: 1.6; }
+
+    .kv-grid { grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .kv { background: transparent; border: 0; border-radius: 0; padding: 4px 0; }
+    .kv .k { font-size: 10.5px; }
+    .kv .v { font-size: 13px; }
+
+    .row { padding: 4px 0; gap: 8px; }
+    .row .label { font-size: 12px; }
+    .row .value { font-size: 12.5px; }
+
+    .list { gap: 0; }
+    .item {
+          backgr
