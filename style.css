@@ -554,4 +554,23 @@ h3.sec { margin: 14px 0 6px; font-size: 13px; color: var(--sand); font-weight: 7
 
     .list { gap: 0; }
     .item {
-          backgr
+            background: transparent; border: 0; border-bottom: 1px solid rgba(42,49,58,.65);
+            border-radius: 0; padding: 8px 0;
+    }
+      .item:last-child { border-bottom: 0; }
+      .item .title { font-size: 13px; }
+      .item .sub { font-size: 11.5px; }
+      .item .actions { margin-top: 6px; gap: 6px; }
+      .small-btn { padding: 4px 9px; font-size: 11.5px; }
+      input, select, textarea { padding: 6px 8px; font-size: 13px; }
+      .hero h1 { font-size: 22px; }
+      .chip { padding: 4px 8px; font-size: 11px; }
+}
+/* the two numbers that carry the unit: treasury and manpower */
+.unit-top { display: flex; gap: 10px; margin: 4px 0 6px; }
+.unit-top > div { flex: 1; min-width: 0; }
+.unit-top .k { font-size: 10.5px; color: var(--muted); margin-bottom: 1px; }
+.unit-top .v { font-size: 19px; font-weight: 700; color: var(--sand); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.unit-quiet { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-top: 2px; }
+.unit-quiet .q { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); padding: 2px 0; }
+.unit-quiet .q b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
