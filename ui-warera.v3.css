@@ -76,3 +76,17 @@
 .mu .mu-btn.small { min-height: 40px; font-size: 13px; }
 .mu button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .mu-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ------------------------------------------------------------------------
+   Layout fixes after the 3:40pm screenshots.
+   1. the fixed bottom navigation must never cover the last panel
+   2. on a wide screen the unit screen uses the space instead of sitting in a
+      narrow column with empty sides
+   ------------------------------------------------------------------------ */
+
+#screen-game { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 900px) {
+  .app:has(#view .mu-screen) { max-width: 1040px; }
+  .mu-screen { margin-inline: auto; }
+}
