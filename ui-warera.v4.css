@@ -168,3 +168,6 @@
    looks like being logged out */
 .boot-wait { display: grid; place-items: center; min-height: 62vh; text-align: center; color: var(--muted); font-size: 13px; }
 .boot-wait b { display: block; margin-bottom: 6px; font: 700 16px/1.5 "Reem Kufi", "Noto Naskh Arabic", Tahoma, sans-serif; color: var(--sand); }
+
+/* the unit screen while its side data is still loading: a line, not the create-a-unit screen */
+.mu-wait { display: grid; place-items: center; min-height: 46vh; color: var(--muted); font: 13px/1.6 "Noto Naskh Arabic", Tahoma, sans-serif; }
