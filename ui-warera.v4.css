@@ -32,7 +32,9 @@
 .mu-nav em { position: absolute; top: 3px; right: 50%; margin-right: -22px; min-width: 16px; padding: 0 4px; font: 700 10px/16px sans-serif; font-style: normal; color: #fff; background: var(--red); border-radius: 8px; }
 
 /* sections */
-.mu-sec { scroll-margin-top: 110px; }
+/* the tab jumps must land below the sticky header: measured 140px on a phone,
+   so 150 keeps the section title visible under it */
+.mu-sec { scroll-margin-top: 150px; }
 .mu-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; font: 700 15px/1.4 var(--kufi); color: var(--sand); background: linear-gradient(90deg, var(--panel), var(--panel-2)); border-block: 1px solid var(--line); box-shadow: inset -4px 0 0 var(--sand); }
 .mu-h small { margin-inline-start: auto; padding: 1px 8px; font: 11px sans-serif; color: var(--muted); background: var(--well); border: 1px solid var(--line); border-radius: 4px; }
 .mu-body { padding: 10px; background: repeating-linear-gradient(45deg, transparent 0 11px, rgba(255,255,255,.018) 11px 12px), repeating-linear-gradient(-45deg, transparent 0 11px, rgba(255,255,255,.018) 11px 12px); }
