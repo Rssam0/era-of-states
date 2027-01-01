@@ -163,3 +163,8 @@
 @media (min-width: 900px) {
   .app:has(#view .mu-screen) { max-width: 1146px; }
 }
+
+/* the waiting line shown while a saved session is restored, so a reload never
+   looks like being logged out */
+.boot-wait { display: grid; place-items: center; min-height: 62vh; text-align: center; color: var(--muted); font-size: 13px; }
+.boot-wait b { display: block; margin-bottom: 6px; font: 700 16px/1.5 "Reem Kufi", "Noto Naskh Arabic", Tahoma, sans-serif; color: var(--sand); }
