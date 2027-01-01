@@ -115,3 +115,30 @@
   .hud .chip { flex: 0 0 auto; }
   .hud .avatar-chip { margin-inline-start: 2px; }
 }
+
+/* ---------------------------------------------------------------------------
+   one navigation per breakpoint: the sidebar on a desktop, the bottom bar on a
+   phone. The sidebar now carries all fourteen destinations (the six primary
+   screens as well), so hiding the bar on a desktop loses no screen.
+   --------------------------------------------------------------------------- */
+.rail-sep { width: 78%; height: 0; margin: 5px auto; border: 0; border-top: 1px solid var(--line); }
+
+@media (min-width: 521px) {
+  .tabs { display: none !important; }
+  .rail {
+    width: 96px;
+    max-height: calc(100vh - 168px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 1px;
+    padding: 8px 6px;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; padding: 8px 3px; }
+  .rail button svg { width: 19px; height: 19px; }
+  .view.with-rail { padding-inline-end: 106px; }
+  #screen-game { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+  .toast { bottom: 20px; }
+  .checker { padding-bottom: 18px; }
+}
