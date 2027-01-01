@@ -90,3 +90,10 @@
   .app:has(#view .mu-screen) { max-width: 1040px; }
   .mu-screen { margin-inline: auto; }
 }
+
+/* the side rail is a desktop control: on a phone it took the width the card
+   needs, so it is removed rather than moved above the header */
+@media (max-width: 520px) {
+  .rail { display: none !important; }
+  .view.with-rail { padding-inline: 0 !important; }
+}
