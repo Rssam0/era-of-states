@@ -389,7 +389,7 @@ function resistanceCard() {
 
 function viewArmy(d) {
   const units = d.army.units;
-  return `
+return `<div class="mu-screen">
     <div class="card">
       <h2>الوحدة العسكرية</h2>
       <p class="hint">الوحدات تُشترى في العاصمة، وتُنشر في منطقة تملكها، ثم تهجم على منطقة مجاورة.</p>
@@ -430,7 +430,8 @@ function viewArmy(d) {
     </div>
     ${resistanceCard()}
     ${unitGroupCard(d)}
-    ${battlesCard(d)}`;
+    ${battlesCard(d)}
+    </div>`;
 }
 
 /* ----------------------------------------------------------------- politics */
@@ -1068,77 +1069,421 @@ function priorityLabel(x) {
 function unitGroupCard(d) {
   const g = state.myUnit || {};
   const unit = g.unit;
+
+  /* No military unit */
   if (!unit) {
     const list = g.units || [];
-    return `<div class="card">
-      <div class="we-hero">
-        <div class="we-kicker">الوحدة العسكرية</div>
-        <div class="we-title">لا وحدة لك بعد</div>
-        <div class="we-meta"><div><div class="k">الوحدات القائمة</div><div class="v">${num(list.length)}</div></div></div>
+
+    return `
+      <div class="mu-screen">
+        <section class="mu-panel">
+
+          <header class="mu-hero">
+            <div class="mu-kicker">الوحدة العسكرية</div>
+            <div class="mu-title-line">
+              <h2 class="mu-title">لا وحدة لك بعد</h2>
+            </div>
+
+            <div class="mu-meta">
+              <div class="mu-meta-item">
+                <div class="mu-meta-label">الوحدات القائمة</div>
+                <div class="mu-meta-value">${num(list.length)}</div>
+              </div>
+            </div>
+          </header>
+
+          <div class="mu-section">
+            وحدات قائمة
+            <span class="mu-section-count">${num(list.length)}</span>
+          </div>
+
+          ${list.length ? `
+            <div class="mu-unit-list">
+              ${list.map((x) => `
+                <div class="mu-unit-option">
+                  <div class="mu-unit-option-info">
+                    <div class="mu-unit-option-name">
+                      ${esc(x.name)}
+                    </div>
+                    <div class="mu-unit-option-country">
+                      ${esc(x.country_name || '')}
+                      · ${num(x.members)} عضو
+                    </div>
+                  </div>
+
+                  <button
+                    class="small-btn"
+                    data-action="join-unit"
+                    data-id="${x.id}">
+                    انضم
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="mu-unit-empty">
+              لا وحدات بعد.
+            </div>
+          `}
+
+          <div class="mu-section">أسّس وحدة</div>
+
+          <div class="mu-field">
+            <label for="unit-name">اسم الوحدة</label>
+            <input
+              id="unit-name"
+              type="text"
+              maxlength="40"
+              placeholder="مثال: كتيبة النيل">
+          </div>
+
+          <div class="mu-actions">
+            <button
+              class="mu-action primary wide"
+              data-action="create-unit">
+              أنشئ وحدة
+            </button>
+          </div>
+
+        </section>
       </div>
-      <div class="we-section">وحدات قائمة</div>
-      ${list.length ? `<div class="we-rows">${list.map((x) => `<div class="we-row"><span class="nm">${esc(x.name)}</span><span class="rt">${esc(x.country_name || '')} · ${num(x.members)} عضو</span><span class="acts"><button class="small-btn" data-action="join-unit" data-id="${x.id}">انضم</button></span></div>`).join('')}</div>` : '<p class="empty">لا وحدات بعد.</p>'}
-      <div class="we-section">أسّس وحدة</div>
-      <div class="we-field"><input id="unit-name" type="text" maxlength="40" placeholder="مثال: كتيبة النيل"></div>
-      <div class="we-btnrow"><button class="we-btn primary wide" data-action="create-unit">أنشئ وحدة</button></div>
-    </div>`;
+    `;
   }
-  const paper = (g.inventory || []).filter((i) => i.code === 'paper').reduce((a, i) => a + Number(i.quantity || 0), 0);
+
+  /* Existing unit data */
+  const paper = (g.inventory || [])
+    .filter((i) => i.code === 'paper')
+    .reduce((a, i) => a + Number(i.quantity || 0), 0);
+
   const members = g.members || [];
-  const officers = members.filter((m) => m.rank_code && m.rank_code !== 'member').length;
-  return `<div class="card">
-    <div class="we-hero">
-      <div class="we-kicker">الوحدة العسكرية</div>
-      <div class="we-title">${esc(unit.name)} ${unit.is_commander ? '<span class="tag good">أنت القائد</span>' : ''}</div>
-      <div class="we-meta">
-        <div><div class="k">الأعضاء</div><div class="v">${num(members.length)}</div></div>
-        <div><div class="k">القادة</div><div class="v">${num(officers)}</div></div>
-        <div><div class="k">الدولة</div><div class="v">${esc(unit.country_name || '—')}</div></div>
-        <div><div class="k">القائد</div><div class="v">${esc(unit.commander || '—')}</div></div>
-      </div>
-    </div>
 
-    <div class="we-section">الإحصاءات</div>
-    <div class="we-stats">
-      <div class="we-stat"><div class="k">خزينة الوحدة</div><div class="v">${num(unit.treasury || 0)}<span class="u">NHR</span></div></div>
-      <div class="we-stat"><div class="k">المقاتلون</div><div class="v">${num(members.length)}</div></div>
-      <div class="we-stat"><div class="k">الوحدات</div><div class="v">${num(unit.unit_count || 0)}</div></div>
-      <div class="we-stat"><div class="k">الصحة</div><div class="v">${num(unit.health || 0)}</div></div>
-      <div class="we-stat"><div class="k">الهجوم</div><div class="v">${num(unit.attack || 0)}</div></div>
-      <div class="we-stat"><div class="k">تكلفة الإعادة</div><div class="v">${num(unit.field_cost || 0)}</div></div>
-      <div class="we-stat"><div class="k">أوراق الوحدة</div><div class="v">${num(paper)}</div></div>
-    </div>
+  const officers = members.filter(
+    (m) => m.rank_code && m.rank_code !== 'member'
+  ).length;
 
-    <div class="we-section">المقاتلون</div>
-    <div class="we-rows">
-      ${members.length ? members.map((m) => `<div class="we-row"><span class="nm">${esc(m.name || '')}</span><span class="rt">${esc(m.rank || (m.role === 'commander' ? 'القائد' : 'عضو'))}</span>${unit.is_commander && m.player_id !== unit.commander_id ? `<span class="acts"><button class="small-btn" data-action="unit-promote" data-id="${m.player_id}" data-rank="officer">ضابط</button><button class="small-btn" data-action="unit-promote" data-id="${m.player_id}" data-rank="deputy">نائب</button><button class="small-btn danger-btn" data-action="unit-remove" data-id="${m.player_id}">إزالة</button></span>` : ''}</div>`).join('') : '<div class="we-row"><span class="nm">لا مقاتلين.</span></div>'}
-    </div>
+  return `
+    <div class="mu-screen">
 
-    <div class="we-section">الخزينة</div>
-    <div class="we-field"><input id="unit-money" type="number" min="1" value="100"></div>
-    <div class="we-btnrow">
-      <button class="we-btn primary" data-action="unit-donate">أودع في الخزينة</button>
-      ${unit.is_commander ? '<button class="we-btn" data-action="unit-fund-order">حوّل إلى أمر قتال</button>' : ''}
-    </div>
+      <section class="mu-panel">
 
-    <div class="we-section">أوراق الوحدة</div>
-    <div class="we-field"><input id="unit-paper" type="number" min="1" value="10"></div>
-    <div class="we-btnrow"><button class="we-btn" data-action="fund-unit">موّل الوحدة بأوراق</button><button class="we-btn danger" data-action="leave-unit">اترك الوحدة</button></div>
+        <!-- UNIT IDENTITY -->
+        <header class="mu-hero">
 
-    ${unit.is_commander ? `<div class="we-section">ادعُ عضواً</div>
-    <div class="we-field"><input id="unit-invite-name" type="text" placeholder="اسم اللاعب"></div>
-    <div class="we-btnrow"><button class="we-btn" data-action="unit-invite">ادعُ</button></div>
+          <div class="mu-kicker">
+            الوحدة العسكرية
+          </div>
 
-    <div class="we-section">جند لوحدتك</div>
-    <div class="we-field">
-      <select class="recruit-type">${((d && d.army && d.army.types) || []).map((t) => `<option value="${t.code}">${esc(t.name_ar)} — ${num(t.cost)}</option>`).join('')}</select>
-      <input id="recruit-count" type="number" min="1" max="20" value="5">
+          <div class="mu-title-line">
+
+            <h2 class="mu-title">
+              ${esc(unit.name)}
+            </h2>
+
+            ${unit.is_commander ? `
+              <span class="mu-commander-badge">
+                أنت القائد
+              </span>
+            ` : ''}
+
+          </div>
+
+          <!-- UNIT INFORMATION -->
+          <div class="mu-meta">
+
+            <div class="mu-meta-item">
+              <div class="mu-meta-label">الأعضاء</div>
+              <div class="mu-meta-value">
+                ${num(members.length)}
+              </div>
+            </div>
+
+            <div class="mu-meta-item">
+              <div class="mu-meta-label">القادة</div>
+              <div class="mu-meta-value">
+                ${num(officers)}
+              </div>
+            </div>
+
+            <div class="mu-meta-item">
+              <div class="mu-meta-label">الدولة</div>
+              <div class="mu-meta-value">
+                ${esc(unit.country_name || '-')}
+              </div>
+            </div>
+
+            <div class="mu-meta-item">
+              <div class="mu-meta-label">القائد</div>
+              <div class="mu-meta-value">
+                ${esc(unit.commander || '-')}
+              </div>
+            </div>
+
+          </div>
+        </header>
+
+        <!-- STATISTICS -->
+        <div class="mu-section">
+          الإحصاءات
+        </div>
+
+        <div class="mu-stats">
+
+          <div class="mu-stat">
+            <div class="mu-stat-label">خزينة الوحدة</div>
+            <div class="mu-stat-value accent">
+              ${num(unit.treasury || 0)}
+              <span class="mu-stat-unit">NHR</span>
+            </div>
+          </div>
+
+          <div class="mu-stat">
+            <div class="mu-stat-label">المقاتلون</div>
+            <div class="mu-stat-value">
+              ${num(members.length)}
+            </div>
+          </div>
+
+          <div class="mu-stat">
+            <div class="mu-stat-label">الوحدات</div>
+            <div class="mu-stat-value">
+              ${num(unit.unit_count || 0)}
+            </div>
+          </div>
+
+          <div class="mu-stat">
+            <div class="mu-stat-label">الصحة</div>
+            <div class="mu-stat-value">
+              ${num(unit.health || 0)}
+            </div>
+          </div>
+
+          <div class="mu-stat">
+            <div class="mu-stat-label">الهجوم</div>
+            <div class="mu-stat-value">
+              ${num(unit.attack || 0)}
+            </div>
+          </div>
+
+          <div class="mu-stat">
+            <div class="mu-stat-label">تكلفة الإعادة</div>
+            <div class="mu-stat-value">
+              ${num(unit.field_cost || 0)}
+            </div>
+          </div>
+
+          <div class="mu-stat">
+            <div class="mu-stat-label">أوراق الوحدة</div>
+            <div class="mu-stat-value">
+              ${num(paper)}
+            </div>
+          </div>
+
+        </div>
+
+        <!-- MEMBERS -->
+        <div class="mu-section">
+          المقاتلون
+          <span class="mu-section-count">
+            ${num(members.length)} عضو
+          </span>
+        </div>
+
+        <div class="mu-roster">
+
+          ${members.length ? members.map((m) => `
+            <div class="mu-member">
+
+              <div class="mu-member-info">
+
+                <div class="mu-member-name">
+                  ${esc(m.name || '')}
+                </div>
+
+                <div class="mu-member-rank">
+                  ${esc(
+                    m.rank ||
+                    (m.role === 'commander' ? 'القائد' : 'عضو')
+                  )}
+                </div>
+
+              </div>
+
+              ${unit.is_commander &&
+                m.player_id !== unit.commander_id ? `
+                <div class="mu-member-actions">
+
+                  <button
+                    class="small-btn"
+                    data-action="unit-promote"
+                    data-id="${m.player_id}"
+                    data-rank="officer">
+                    ضابط
+                  </button>
+
+                  <button
+                    class="small-btn"
+                    data-action="unit-promote"
+                    data-id="${m.player_id}"
+                    data-rank="deputy">
+                    نائب
+                  </button>
+
+                  <button
+                    class="small-btn mu-remove"
+                    data-action="unit-remove"
+                    data-id="${m.player_id}">
+                    إزالة
+                  </button>
+
+                </div>
+              ` : ''}
+
+            </div>
+          `).join('') : `
+            <div class="mu-empty">
+              لا مقاتلين.
+            </div>
+          `}
+
+        </div>
+
+        <!-- TREASURY -->
+        <div class="mu-section">
+          الخزينة
+        </div>
+
+        <div class="mu-field">
+          <label for="unit-money">مبلغ الإيداع</label>
+          <input
+            id="unit-money"
+            type="number"
+            min="1"
+            value="100">
+        </div>
+
+        <div class="mu-actions">
+
+          <button
+            class="mu-action primary"
+            data-action="unit-donate">
+            أودع في الخزينة
+          </button>
+
+          ${unit.is_commander ? `
+            <button
+              class="mu-action"
+              data-action="unit-fund-order">
+              حوّل إلى أمر قتال
+            </button>
+          ` : ''}
+
+        </div>
+
+        <!-- UNIT PAPERS -->
+        <div class="mu-section">
+          أوراق الوحدة
+        </div>
+
+        <div class="mu-field">
+          <label for="unit-paper">عدد الأوراق</label>
+          <input
+            id="unit-paper"
+            type="number"
+            min="1"
+            value="10">
+        </div>
+
+        <div class="mu-actions">
+
+          <button
+            class="mu-action primary"
+            data-action="fund-unit">
+            موّل الوحدة بأوراق
+          </button>
+
+          <button
+            class="mu-action danger"
+            data-action="leave-unit">
+            اترك الوحدة
+          </button>
+
+        </div>
+
+        <!-- COMMANDER CONTROLS -->
+        ${unit.is_commander ? `
+
+          <div class="mu-section">
+            ادعُ عضواً
+          </div>
+
+          <div class="mu-field">
+            <label for="unit-invite-name">اسم اللاعب</label>
+            <input
+              id="unit-invite-name"
+              type="text"
+              placeholder="اسم اللاعب">
+          </div>
+
+          <div class="mu-actions">
+            <button
+              class="mu-action primary wide"
+              data-action="unit-invite">
+              ادعُ عضواً
+            </button>
+          </div>
+
+          <div class="mu-section">
+            جند لوحدتك
+          </div>
+
+          <div class="mu-field">
+            <label>نوع الوحدة وعددها</label>
+            <div class="mu-actions">
+
+              <select class="recruit-type">
+                ${((d && d.army && d.army.types) || [])
+                  .map((t) => `
+                    <option value="${t.code}">
+                      ${esc(t.name_ar)} - ${num(t.cost)}
+                    </option>
+                  `).join('')}
+              </select>
+
+              <input
+                id="recruit-count"
+                type="number"
+                min="1"
+                max="20"
+                value="5">
+
+            </div>
+          </div>
+
+          <div class="mu-field">
+            <label>منطقة التجنيد</label>
+            <select class="recruit-region">
+              ${((g.regions) || []).map((r) => `
+                <option value="${r.id}">
+                  ${esc(r.name_ar)}
+                </option>
+              `).join('')}
+            </select>
+          </div>
+
+          <div class="mu-actions">
+            <button
+              class="mu-action primary wide"
+              data-action="recruit-unit">
+              جند
+            </button>
+          </div>
+
+        ` : ''}
+
+      </section>
+
     </div>
-    <div class="we-field">
-      <select class="recruit-region">${((g.regions) || []).map((r) => `<option value="${r.id}">${esc(r.name_ar)}</option>`).join('')}</select>
-    </div>
-    <div class="we-btnrow"><button class="we-btn primary wide" data-action="recruit-unit">جند</button></div>` : ''}
-  </div>`;
+  `;
 }
 
 function ordersCard() {
