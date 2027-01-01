@@ -1072,6 +1072,7 @@ function priorityLabel(x) {
    ============================================================ */
 
 /* Replaces unitGroupCard(d) in app-panels. Uses the existing state, esc() and num(). */
+/* Replaces unitGroupCard(d). Uses the existing state, esc(), num() and unitIcon(). */
 const MU_ICONS = {
   members: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
@@ -1080,120 +1081,179 @@ const MU_ICONS = {
   coin: '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   paper: '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>',
   swords: '<path d="M4 4l11 11M20 4L9 15M13 17l4-4M11 17l-4-4M16 16l4 4M8 16l-4 4"/>',
-  heart: '<path d="M12 20S3 14.5 3 8.8C3 6 5 4 7.6 4c2 0 3.5 1.1 4.4 2.7C12.900 5.1 14.4 4 16.4 4 19 4 21 6 21 8.8 21 14.500 12 20 12 20z"/>'
+  heart: '<path d="M12 20S3 14.5 3 8.8C3 6 5 4 7.6 4c2 0 3.5 1.1 4.4 2.7C12.9 5.1 14.4 4 16.4 4 19 4 21 6 21 8.8 21 14.5 12 20 12 20z"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+  redo: '<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
+  exit: '<path d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4"/>'
 };
 const muIcon = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${MU_ICONS[k]}</svg>`;
 
-/* generic brigade crest: crossed rifles, star, three river waves */
 const MU_EMBLEM = `<svg class="mu-emblem" viewBox="0 0 92 108" aria-hidden="true">
   <path d="M14 10l66 82M78 10L12 92" stroke="#8a7038" stroke-width="5" stroke-linecap="round"/>
   <path d="M46 6l34 11v35c0 25-16 40-34 50-18-10-34-25-34-50V17z" fill="#171a1f" stroke="#c8a25c" stroke-width="3"/>
-  <path d="M46 13l28 9v30c0 20-12 33-28 42-16-9-28-22-28-42V22z" fill="#1e232a" stroke="#8a7038"/>
-  <path d="M46 24l5 10 11 1.500-8 8 2 11-10-5-10 5 2-11-8-8 11-1.500z" fill="#c8a25c"/>
-  <g fill="none" stroke="#4a7fb5" stroke-width="3" stroke-linecap="round">
-    <path d="M25 64q5-5 10.500 0t10.500 0t10.500 0t10.500 0"/><path d="M29 72q4-4 8.500 0t8.500 0t8.500 0t8.500 0"/><path d="M36 80q5-4 10 0t10 0"/>
-  </g></svg>`;
+  <path d="M46 24l5 10 11 1.5-8 8 2 11-10-5-10 5 2-11-8-8 11-1.5z" fill="#c8a25c"/>
+  <path d="M25 64q5-5 10.5 0t10.5 0t10.5 0t10.5 0M29 73q4-4 8.5 0t8.5 0t8.5 0t8.5 0M36 82q5-4 10 0t10 0" fill="none" stroke="#4a7fb5" stroke-width="3"/></svg>`;
+
+/* original cover art: dusk over the Nile, Meroe pyramids, palms, unit flag */
+const MU_SCENE = `<svg class="mu-scene" viewBox="0 0 390 226" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="muSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16243a"/><stop offset=".7" stop-color="#8a5a3c"/><stop offset="1" stop-color="#c8a25c"/></linearGradient></defs>
+  <rect width="390" height="226" fill="url(#muSky)"/>
+  <circle cx="250" cy="58" r="20" fill="#e8d3a0" opacity=".8"/>
+  <path d="M0 140l34-52 30 52 22-38 28 38 20-28 24 28h232v86H0z" fill="#3a2c27"/>
+  <path d="M0 150q90-18 190-2t200-8v86H0z" fill="#1d2b38"/>
+  <path d="M20 168h60M120 180h90M250 166h70M60 195h80M280 188h80" stroke="#4a7fb5" stroke-width="2" opacity=".6"/>
+  <g stroke="#111a16" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M346 150q-4-34 4-60M350 90q-22-8-34 8M350 90q-12-22-32-16M350 90q10-22 32-14M350 90q22-6 30 14"/>
+    <path d="M305 150q2-22-2-40M303 110q-16-4-24 8M303 110q-6-16-22-12M303 110q10-16 24-8"/></g>
+  <path d="M52 152V28" stroke="#c9b48a" stroke-width="3"/>
+  <path d="M53 30q26-9 48 2t46-3v48q-24 12-46 2t-48 3z" fill="#5c2f2d" stroke="#c8a25c" stroke-width="2"/>
+  <path d="M100 40l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#e8e3d9"/>
+</svg>`;
+
+/* rank insignia: 3 chevrons commander, 2 officer or deputy, 1 member */
+const muRank = (n) => `<span class="mu-rank"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true">${
+  [0, 1, 2].slice(0, n).map((i) => `<path d="M3 ${5 + i * 5}l7 4 7-4" fill="none" stroke="#c8a25c" stroke-width="2.5"/>`).join('')}</svg></span>`;
+
+if (!window.muBound) {
+  window.muBound = true;
+  const mark = (v) => document.querySelectorAll('[data-mu-pick]').forEach((t) => {
+    t.classList.toggle('on', t.dataset.muPick === v);
+    t.setAttribute('aria-pressed', t.dataset.muPick === v);
+  });
+  const act = (e) => {
+    const jump = e.target.closest('[data-mu-jump]');
+    if (jump) document.getElementById(jump.dataset.muJump)?.scrollIntoView({ behavior: 'smooth' });
+    const pick = e.target.closest('[data-mu-pick]');
+    const select = document.querySelector('.mu .recruit-type');
+    if (pick && select) { select.value = pick.dataset.muPick; mark(select.value); }
+  };
+  document.addEventListener('click', act);
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-mu-pick]')) { e.preventDefault(); act(e); }
+  });
+  document.addEventListener('change', (e) => { if (e.target.matches('.mu .recruit-type')) mark(e.target.value); });
+}
 
 function unitGroupCard(d) {
   const g = state.myUnit || {};
   const unit = g.unit;
+  const head = (icon, title, extra = '') => `<h3 class="mu-h">${muIcon(icon)}${title}${extra ? `<small>${extra}</small>` : ''}</h3>`;
+  const cover = (name, badge) => `<div class="mu-cover">${MU_SCENE}
+    <div class="mu-head"><div class="mu-crest">${MU_EMBLEM}</div><div class="mu-id">
+      <div class="mu-kicker">${muIcon('shield')}الوحدة العسكرية</div>
+      <h2 class="mu-name">${name}</h2>${badge}</div></div></div>`;
 
   if (!unit) {
     const list = g.units || [];
-    return `<div class="mu">
-      <section class="mu-panel mu-banner"><div class="mu-flag">${MU_EMBLEM}<div class="mu-id">
-        <div class="mu-kicker">الوحدة العسكرية</div><h2 class="mu-name">لا وحدة لك بعد</h2>
-        <div class="mu-kicker">الوحدات القائمة: ${num(list.length)}</div></div></div></section>
-      <section class="mu-panel"><h3 class="mu-h">وحدات قائمة</h3>
-        ${list.length ? list.map((x) => `<div class="mu-man">${muIcon('flag')}<div class="who"><b>${esc(x.name)}</b><span>${esc(x.country_name || '')} · ${num(x.members)} عضو</span></div><button class="mu-btn small" style="flex:0 0 80px" data-action="join-unit" data-id="${x.id}">انضم</button></div>`).join('') : '<p class="mu-note">لا وحدات بعد.</p>'}</section>
-      <section class="mu-panel"><h3 class="mu-h">أسّس وحدة</h3>
-        <input class="mu-in" id="unit-name" type="text" maxlength="40" placeholder="مثال: كتيبة النيل" aria-label="اسم الوحدة">
-        <div class="mu-btns"><button class="mu-btn gold" data-action="create-unit">أنشئ وحدة</button></div></section>
+    return `<div class="mu">${cover('لا وحدة لك بعد', '')}
+      ${head('flag', 'وحدات قائمة', `الوحدات القائمة: ${num(list.length)}`)}
+      <div class="mu-body">${list.length ? list.map((x, i) => `<div class="mu-man"><span class="mu-no">${num(i + 1)}</span><span class="mu-face">${esc(String(x.name || '؟').charAt(0))}</span>
+        <div class="who"><b>${esc(x.name)}</b><span>${esc(x.country_name || '')} · ${num(x.members)} عضو</span></div>
+        <button class="mu-btn small" style="flex:0 0 76px" data-action="join-unit" data-id="${x.id}">انضم</button></div>`).join('') : '<p class="mu-note">لا وحدات بعد.</p>'}</div>
+      ${head('star', 'أسّس وحدة')}
+      <div class="mu-body"><input class="mu-in" id="unit-name" type="text" maxlength="40" placeholder="مثال: كتيبة النيل" aria-label="اسم الوحدة">
+        <div class="mu-btns"><button class="mu-btn gold" data-action="create-unit">${muIcon('flag')}أنشئ وحدة</button></div></div>
     </div>`;
   }
 
   const paper = (g.inventory || []).filter((i) => i.code === 'paper').reduce((a, i) => a + Number(i.quantity || 0), 0);
   const members = g.members || [];
   const officers = members.filter((m) => m.rank_code && m.rank_code !== 'member').length;
-  const meta = (icon, k, v) => `<div>${muIcon(icon)}<div><span>${k}</span><b>${v}</b></div></div>`;
-  const big = (cls, icon, k, v) => `<div class="mu-num ${cls}">${muIcon(icon)}<div><span>${k}</span><b>${v}</b></div></div>`;
-  const minor = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
   const types = (d && d.army && d.army.types) || [];
+  const boss = unit.is_commander;
+  const card = (cls, icon, k, v, tail = '') => `<div class="mu-card ${cls}">${muIcon(icon)}<span>${k}</span><b>${v}</b>${tail}</div>`;
+  const plate = (icon, k, v) => `<div><span>${k}</span><b>${muIcon(icon)} ${v}</b></div>`;
+  const tab = (id, icon, label, count = '') => `<button type="button" data-mu-jump="${id}">${muIcon(icon)}${label}${count ? `<em>${count}</em>` : ''}</button>`;
 
-  const roster = members.map((m) => {
+  const roster = members.map((m, i) => {
     const chief = m.player_id === unit.commander_id || m.role === 'commander';
-    return `<div class="mu-man${chief ? ' chief' : ''}">
+    const level = chief ? 3 : (m.rank_code && m.rank_code !== 'member' ? 2 : 1);
+    return `<div class="mu-man${chief ? ' chief' : ''}"><span class="mu-no">${num(i + 1)}</span>
       <span class="mu-face">${esc(String(m.name || '؟').charAt(0))}</span>
       <div class="who"><b>${esc(m.name || '')}</b><span>${esc(m.rank || (m.role === 'commander' ? 'القائد' : 'عضو'))}</span></div>
-      ${chief ? muIcon('star') : ''}
-      ${unit.is_commander && m.player_id !== unit.commander_id ? `<div class="mu-acts">
+      ${muRank(level)}
+      ${boss && m.player_id !== unit.commander_id ? `<div class="mu-acts">
         <button class="mu-btn small" data-action="unit-promote" data-id="${m.player_id}" data-rank="officer">ضابط</button>
         <button class="mu-btn small" data-action="unit-promote" data-id="${m.player_id}" data-rank="deputy">نائب</button>
         <button class="mu-btn small danger" data-action="unit-remove" data-id="${m.player_id}">إزالة</button></div>` : ''}
     </div>`;
   }).join('');
 
+  const shop = types.map((t, i) => `<div class="mu-tile${i ? '' : ' on'}" role="button" tabindex="0" aria-pressed="${!i}" data-mu-pick="${t.code}">
+    ${unitIcon(t.code)}<b>${esc(t.name_ar)}</b>
+    <small><span>${muIcon('swords')}${num(t.attack)}</span><span>${muIcon('shield')}${num(t.defense)}</span></small>
+    <small><span>${muIcon('heart')}${num(t.health)}</span></small>
+    <strong>${num(t.cost)}</strong></div>`).join('');
+
   return `<div class="mu">
-    <section class="mu-panel mu-banner">
-      <div class="mu-flag">${MU_EMBLEM}<div class="mu-id">
-        <div class="mu-kicker">الوحدة العسكرية</div>
-        <h2 class="mu-name">${esc(unit.name)}</h2>
-        ${unit.is_commander ? `<span class="mu-badge">${muIcon('star')}أنت القائد</span>` : ''}
-      </div></div>
-      <div class="mu-meta">
-        ${meta('members', 'الأعضاء', num(members.length))}
-        ${meta('star', 'القادة', num(officers))}
-        ${meta('flag', 'الدولة', esc(unit.country_name || '-'))}
-        ${meta('helmet', 'القائد', esc(unit.commander || '-'))}
+    ${cover(esc(unit.name), boss ? `<span class="mu-badge">${muIcon('star')}أنت القائد</span>` : '')}
+    <div class="mu-meta">
+      ${plate('members', 'الأعضاء', num(members.length))}
+      ${plate('star', 'القادة', num(officers))}
+      ${plate('flag', 'الدولة', esc(unit.country_name || '-'))}
+      ${plate('helmet', 'القائد', esc(unit.commander || '-'))}
+    </div>
+    <nav class="mu-nav">
+      ${tab('mu-power', 'swords', 'القوة')}
+      ${tab('mu-bank', 'coin', 'الخزينة')}
+      ${tab('mu-roster', 'members', 'المقاتلون', num(members.length))}
+      ${boss ? tab('mu-recruit', 'helmet', 'التجنيد') : ''}
+    </nav>
+
+    <section class="mu-sec" id="mu-power">${head('swords', 'القوة القتالية')}
+      <div class="mu-body">
+        <div class="mu-two">
+          ${card('big atk', 'swords', 'الهجوم', num(unit.attack || 0))}
+          ${card('big hp', 'heart', 'الصحة', num(unit.health || 0))}
+        </div>
+        <div class="mu-three">
+          ${card('blue', 'members', 'المقاتلون', num(members.length))}
+          ${card('', 'helmet', 'الوحدات', num(unit.unit_count || 0))}
+          ${card('', 'redo', 'تكلفة الإعادة', num(unit.field_cost || 0))}
+        </div>
       </div>
     </section>
 
-    <section class="mu-panel"><h3 class="mu-h">القوة القتالية</h3>
-      <div class="mu-power">
-        ${big('atk', 'swords', 'الهجوم', num(unit.attack || 0))}
-        ${big('hp', 'heart', 'الصحة', num(unit.health || 0))}
-      </div>
-      <div class="mu-minor">
-        ${minor('المقاتلون', num(members.length))}
-        ${minor('الوحدات', num(unit.unit_count || 0))}
-        ${minor('تكلفة الإعادة', num(unit.field_cost || 0))}
+    <section class="mu-sec" id="mu-bank">${head('coin', 'الخزينة')}
+      <div class="mu-body">
+        <div class="mu-two">
+          ${card('vault', 'coin', 'خزينة الوحدة', num(unit.treasury || 0), `<i>NHR${Number(unit.treasury) ? '' : ' · الخزينة فارغة'}</i>`)}
+          ${card('vault blue', 'paper', 'أوراق الوحدة', num(paper), '<i>ورقة</i>')}
+        </div>
+        <label for="unit-money">مبلغ الإيداع</label>
+        <input class="mu-in" id="unit-money" type="number" min="1" value="100">
+        <div class="mu-btns">
+          <button class="mu-btn gold" data-action="unit-donate">${muIcon('coin')}أودع في الخزينة</button>
+          ${boss ? `<button class="mu-btn" data-action="unit-fund-order">${muIcon('swords')}حوّل إلى أمر قتال</button>` : ''}
+        </div>
+        <label for="unit-paper">عدد الأوراق</label>
+        <input class="mu-in" id="unit-paper" type="number" min="1" value="10">
+        <div class="mu-btns"><button class="mu-btn" data-action="fund-unit">${muIcon('paper')}موّل الوحدة بأوراق</button></div>
       </div>
     </section>
 
-    <section class="mu-panel"><h3 class="mu-h">الخزينة</h3>
-      <div class="mu-chest">
-        <div class="mu-vault"><div class="top">${muIcon('coin')}خزينة الوحدة</div><b>${num(unit.treasury || 0)}</b><i>NHR</i></div>
-        <div class="mu-vault"><div class="top">${muIcon('paper')}أوراق الوحدة</div><b>${num(paper)}</b><i>ورقة</i></div>
+    <section class="mu-sec" id="mu-roster">${head('members', 'المقاتلون', `${num(members.length)} عضو`)}
+      <div class="mu-body">${roster || '<p class="mu-note">لا مقاتلين.</p>'}
+        ${boss ? `<label for="unit-invite-name">ادعُ عضواً</label>
+        <div class="mu-pair"><input class="mu-in" id="unit-invite-name" type="text" placeholder="اسم اللاعب">
+          <button class="mu-btn" data-action="unit-invite">ادعُ</button></div>` : ''}
       </div>
-      <label for="unit-money">مبلغ الإيداع</label>
-      <input class="mu-in" id="unit-money" type="number" min="1" value="100">
-      <div class="mu-btns">
-        <button class="mu-btn gold" data-action="unit-donate">${muIcon('coin')}أودع في الخزينة</button>
-        ${unit.is_commander ? `<button class="mu-btn" data-action="unit-fund-order">${muIcon('swords')}حوّل إلى أمر قتال</button>` : ''}
-      </div>
-      <label for="unit-paper">عدد الأوراق</label>
-      <input class="mu-in" id="unit-paper" type="number" min="1" value="10">
-      <div class="mu-btns"><button class="mu-btn" data-action="fund-unit">${muIcon('paper')}موّل الوحدة بأوراق</button></div>
     </section>
 
-    <section class="mu-panel"><h3 class="mu-h">المقاتلون<small>${num(members.length)} عضو</small></h3>
-      ${roster || '<p class="mu-note">لا مقاتلين.</p>'}
-      ${unit.is_commander ? `<label for="unit-invite-name">ادعُ عضواً</label>
-      <div class="mu-pair"><input class="mu-in" id="unit-invite-name" type="text" placeholder="اسم اللاعب">
-        <button class="mu-btn" data-action="unit-invite">ادعُ</button></div>` : ''}
-    </section>
-
-    ${unit.is_commander ? `<section class="mu-panel"><h3 class="mu-h">جند لوحدتك</h3>
-      <div class="mu-pair">
-        <select class="mu-in recruit-type" aria-label="نوع القوة">${types.map((t) => `<option value="${t.code}">${esc(t.name_ar)} - ${num(t.cost)}</option>`).join('')}</select>
-        <input class="mu-in" id="recruit-count" type="number" min="1" max="20" value="5" aria-label="العدد">
+    ${boss ? `<section class="mu-sec" id="mu-recruit">${head('helmet', 'جند لوحدتك')}
+      <div class="mu-body">
+        <div class="mu-shop">${shop}</div>
+        <div class="mu-pair">
+          <select class="mu-in recruit-type" aria-label="نوع القوة">${types.map((t) => `<option value="${t.code}">${esc(t.name_ar)} - ${num(t.cost)}</option>`).join('')}</select>
+          <input class="mu-in" id="recruit-count" type="number" min="1" max="20" value="5" aria-label="العدد">
+        </div>
+        <label>المنطقة</label>
+        <select class="mu-in recruit-region" aria-label="المنطقة">${(g.regions || []).map((r) => `<option value="${r.id}">${esc(r.name_ar)}</option>`).join('')}</select>
+        <div class="mu-btns"><button class="mu-btn gold" data-action="recruit-unit">${muIcon('helmet')}جند</button></div>
       </div>
-      <label>المنطقة</label>
-      <select class="mu-in recruit-region" aria-label="المنطقة">${(g.regions || []).map((r) => `<option value="${r.id}">${esc(r.name_ar)}</option>`).join('')}</select>
-      <div class="mu-btns"><button class="mu-btn gold" data-action="recruit-unit">${muIcon('helmet')}جند</button></div>
     </section>` : ''}
 
-    <div class="mu-btns"><button class="mu-btn danger" data-action="leave-unit">اترك الوحدة</button></div>
+    <div class="mu-body"><div class="mu-btns"><button class="mu-btn danger" data-action="leave-unit">${muIcon('exit')}اترك الوحدة</button></div></div>
   </div>`;
 }
 
