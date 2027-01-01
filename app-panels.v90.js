@@ -1066,6 +1066,19 @@ function priorityLabel(x) {
   return ({ low: 'منخفضة', medium: 'متوسطة', high: 'عالية' })[x] || (x || '');
 }
 
+/* the unit's own crest: a shield in the site's sand colour with a star and two
+   crossed swords, drawn inline so it stays sharp and needs no image request */
+function unitCrest() {
+  return `<svg viewBox="0 0 52 58" width="46" height="52" aria-hidden="true">
+    <path d="M26 2.6l21 7.2v22.4c0 12.6-9.4 20.4-21 25.2C14.4 52.6 5 44.8 5 32.2V9.8z" fill="#1e232a" stroke="#8a7038" stroke-width="1.6"/>
+    <path d="M26 7.4l16.2 5.6v19.2c0 10-7.2 16.4-16.2 20.4C17 48.6 9.8 42.2 9.8 32.2V13z" fill="#171a1f" stroke="#c8a25c" stroke-width="1"/>
+    <path d="M15.6 22.4l14.8-6.2" stroke="#c8a25c" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M36.4 22.4L21.6 16.2" stroke="#9aa4b0" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M17.4 19.6l3 3M34.6 19.6l-3 3" stroke="#2a313a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M26 27.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#c8a25c" stroke="#8a7038" stroke-width=".8" stroke-linejoin="round"/>
+  </svg>`;
+}
+
 function unitGroupCard(d) {
   const g = state.myUnit || {};
   const unit = g.unit;
@@ -1169,6 +1182,10 @@ function unitGroupCard(d) {
         <!-- UNIT IDENTITY -->
         <header class="mu-hero">
 
+          <div class="mu-hero-top">
+            <span class="mu-crest">${unitCrest()}</span>
+            <div class="mu-hero-id">
+
           <div class="mu-kicker">
             الوحدة العسكرية
           </div>
@@ -1185,6 +1202,13 @@ function unitGroupCard(d) {
               </span>
             ` : ''}
 
+          </div>
+
+          <div class="mu-badges">
+            ${unit.is_commander ? `<span class="mu-badge sand">${icon('star')}أنت القائد</span>` : ''}
+            <span class="mu-badge">${icon('shield')}الصحة ${num(unit.health || 0)}</span>
+            <span class="mu-badge">${icon('users')}${num(members.length)} عضو</span>
+            <span class="mu-badge">${unit.country_id ? countryFlag(d, unit.country_id) : icon('flag')}${esc(unit.country_name || '-')}</span>
           </div>
 
           <!-- UNIT INFORMATION -->
@@ -1219,17 +1243,26 @@ function unitGroupCard(d) {
             </div>
 
           </div>
+            </div>
+          </div>
         </header>
 
+        <nav class="mu-tabs">
+          <a class="mu-tab" href="#mu-stats">${icon('chart')}<span>الإحصاءات</span></a>
+          <a class="mu-tab" href="#mu-members">${icon('users')}<span>المقاتلون</span></a>
+          <a class="mu-tab" href="#mu-treasury">${icon('coin')}<span>الخزينة</span></a>
+          <a class="mu-tab" href="#mu-papers">${icon('doc')}<span>الأوراق</span></a>
+        </nav>
+
         <!-- STATISTICS -->
-        <div class="mu-section">
+        <div class="mu-section" id="mu-stats">
           الإحصاءات
         </div>
 
         <div class="mu-stats">
 
           <div class="mu-stat">
-            <div class="mu-stat-label">خزينة الوحدة</div>
+            <div class="mu-stat-label">${icon('coin')}خزينة الوحدة</div>
             <div class="mu-stat-value accent">
               ${num(unit.treasury || 0)}
               <span class="mu-stat-unit">NHR</span>
@@ -1237,42 +1270,42 @@ function unitGroupCard(d) {
           </div>
 
           <div class="mu-stat">
-            <div class="mu-stat-label">المقاتلون</div>
+            <div class="mu-stat-label">${icon('users')}المقاتلون</div>
             <div class="mu-stat-value">
               ${num(members.length)}
             </div>
           </div>
 
           <div class="mu-stat">
-            <div class="mu-stat-label">الوحدات</div>
+            <div class="mu-stat-label">${icon('shield')}الوحدات</div>
             <div class="mu-stat-value">
               ${num(unit.unit_count || 0)}
             </div>
           </div>
 
           <div class="mu-stat">
-            <div class="mu-stat-label">الصحة</div>
+            <div class="mu-stat-label">${icon('heart')}الصحة</div>
             <div class="mu-stat-value">
               ${num(unit.health || 0)}
             </div>
           </div>
 
           <div class="mu-stat">
-            <div class="mu-stat-label">الهجوم</div>
+            <div class="mu-stat-label">${icon('sword')}الهجوم</div>
             <div class="mu-stat-value">
               ${num(unit.attack || 0)}
             </div>
           </div>
 
           <div class="mu-stat">
-            <div class="mu-stat-label">تكلفة الإعادة</div>
+            <div class="mu-stat-label">${icon('hammer')}تكلفة الإعادة</div>
             <div class="mu-stat-value">
               ${num(unit.field_cost || 0)}
             </div>
           </div>
 
           <div class="mu-stat">
-            <div class="mu-stat-label">أوراق الوحدة</div>
+            <div class="mu-stat-label">${icon('doc')}أوراق الوحدة</div>
             <div class="mu-stat-value">
               ${num(paper)}
             </div>
@@ -1281,7 +1314,7 @@ function unitGroupCard(d) {
         </div>
 
         <!-- MEMBERS -->
-        <div class="mu-section">
+        <div class="mu-section" id="mu-members">
           المقاتلون
           <span class="mu-section-count">
             ${num(members.length)} عضو
@@ -1348,7 +1381,7 @@ function unitGroupCard(d) {
         </div>
 
         <!-- TREASURY -->
-        <div class="mu-section">
+        <div class="mu-section" id="mu-treasury">
           الخزينة
         </div>
 
@@ -1380,7 +1413,7 @@ function unitGroupCard(d) {
         </div>
 
         <!-- UNIT PAPERS -->
-        <div class="mu-section">
+        <div class="mu-section" id="mu-papers">
           أوراق الوحدة
         </div>
 
