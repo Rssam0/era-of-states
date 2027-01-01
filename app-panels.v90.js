@@ -1062,6 +1062,13 @@ function mercenaryCard() {
 }
 
 /* ------------------------------------------------------- military unit group */
+/* the icon set lives in mu-icons.v1.js. If that file has not loaded (an older
+   cached page, or the file missing), the screen still renders with empty slots
+   instead of throwing. */
+if (typeof window.muIcon !== 'function' && typeof muIcon === 'undefined') {
+  window.muIcon = (k) => `<span class="gi gi-${k}"></span>`;
+}
+
 function priorityLabel(x) {
   return ({ low: 'منخفضة', medium: 'متوسطة', high: 'عالية' })[x] || (x || '');
 }
