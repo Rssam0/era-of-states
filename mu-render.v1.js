@@ -41,13 +41,16 @@ const muIcon = (k) => MU_RENDER[k]
   const s = document.createElement('style');
   s.id = 'mu-icons-css';
   s.textContent = `.gi { display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 0; }
-.gi img.ic { display: block; width: 24px; height: 24px; object-fit: contain; }
-#view .mu .mu-nav .gi img.ic { width: 28px; height: 28px; }
-#view .mu .mu-h .gi img.ic { width: 22px; height: 22px; }
-#view .mu .mu-btn .gi img.ic { width: 20px; height: 20px; }
-#view .mu .mu-meta .gi img.ic { width: 17px; height: 17px; vertical-align: -3px; }
-#view .mu .mu-card > .gi img.ic { width: 26px; height: 26px; }
-#view .mu .mu-tile > .gi img.ic { width: 54px; height: 54px; }
+.gi img.ic { display: block; width: 28px; height: 28px; object-fit: contain; }
+#view .mu .mu-nav .gi img.ic { width: 34px; height: 34px; }
+#view .mu .mu-h .gi img.ic { width: 24px; height: 24px; }
+#view .mu .mu-btn .gi img.ic { width: 22px; height: 22px; }
+#view .mu .mu-meta .gi img.ic { width: 20px; height: 20px; vertical-align: -4px; }
+/* the stat card's icon stays the big faint watermark the design wants, but a
+   photo render needs more presence than a line icon did */
+#view .mu .mu-card > .gi { position: absolute; left: -4px; bottom: -6px; opacity: .42; }
+#view .mu .mu-card > .gi img.ic { width: 56px; height: 56px; }
+#view .mu .mu-tile > .gi img.ic { width: 64px; height: 64px; }
 #view .mu .mu-crest { background: none; border: 0; box-shadow: none; padding: 0; }
 #view .mu .mu-crest img.mu-emblem { width: 84px; height: 88px; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,.65)); }`;
   document.head.appendChild(s);
