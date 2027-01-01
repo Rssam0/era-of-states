@@ -1,0 +1,113 @@
+/* Military unit screen v4. Load after style.css and ui-warera.v2.css (replaces v3). */
+@import url("https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&display=swap");
+
+.mu { --kufi: "Reem Kufi", "Noto Naskh Arabic", Tahoma, sans-serif; --well: #0d0f12; margin: 0 -12px 12px; line-height: 1.45; }
+#view .mu svg.ic { width: 16px; height: 16px; flex: none; margin: 0; fill: none; stroke: var(--sand); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; opacity: 1; }
+
+/* cover */
+.mu-cover { position: relative; height: 226px; overflow: hidden; border-block: 1px solid var(--sand-dim); }
+.mu-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mu-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(15,17,20,.96)); }
+.mu-online { position: absolute; z-index: 1; top: 8px; left: 8px; display: flex; align-items: center; gap: 5px; padding: 2px 10px; font-size: 12px; font-weight: 700; background: var(--well); border: 1px solid var(--sand-dim); border-radius: 6px; }
+.mu-head { position: absolute; z-index: 1; inset-inline: 12px; bottom: 10px; display: flex; align-items: flex-end; gap: 10px; }
+.mu-crest { flex: none; padding: 5px; background: var(--well); border: 2px solid var(--sand); border-radius: 8px; box-shadow: 0 6px 14px rgba(0,0,0,.6), inset 0 0 0 3px var(--panel-2); }
+.mu-emblem { display: block; width: 74px; height: 88px; }
+.mu-id { flex: 1; min-width: 0; text-shadow: 0 2px 4px #000; }
+.mu-kicker { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--sand); }
+.mu-name { margin: 0 0 4px; font: 700 27px/1.4 var(--kufi); overflow-wrap: anywhere; }
+.mu-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 14px; font-size: 11.5px; font-weight: 700; color: #171208; background: var(--sand); text-shadow: none; clip-path: polygon(0 0,100% 0,100% 100%,0 100%,8px 50%); }
+#view .mu .mu-badge svg.ic { width: 13px; height: 13px; stroke: #171208; }
+
+/* four plates */
+.mu-meta { display: grid; grid-template-columns: .8fr .8fr 1.2fr 1.2fr; gap: 4px; padding: 6px 8px; background: var(--well); }
+.mu-meta > div { min-width: 0; padding: 4px 6px; background: var(--panel-2); border: 1px solid var(--line); border-top: 2px solid var(--sand-dim); border-radius: 4px; }
+.mu-meta span { display: block; font-size: 11px; color: var(--sand); }
+.mu-meta b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* icon tabs */
+.mu-nav { display: flex; background: var(--panel); border-block: 1px solid var(--line); }
+.mu .mu-nav button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; font-size: 11px; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+.mu .mu-nav button:first-child { color: var(--sand); border-bottom-color: var(--sand); background: rgba(200,162,92,.1); }
+#view .mu .mu-nav svg.ic { width: 21px; height: 21px; }
+.mu-nav em { position: absolute; top: 3px; right: 50%; margin-right: -22px; min-width: 16px; padding: 0 4px; font: 700 10px/16px sans-serif; font-style: normal; color: #fff; background: var(--red); border-radius: 8px; }
+
+/* sections */
+.mu-sec { scroll-margin-top: 110px; }
+.mu-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; font: 700 15px/1.4 var(--kufi); color: var(--sand); background: linear-gradient(90deg, var(--panel), var(--panel-2)); border-block: 1px solid var(--line); box-shadow: inset -4px 0 0 var(--sand); }
+.mu-h small { margin-inline-start: auto; padding: 1px 8px; font: 11px sans-serif; color: var(--muted); background: var(--well); border: 1px solid var(--line); border-radius: 4px; }
+.mu-body { padding: 10px; background: repeating-linear-gradient(45deg, transparent 0 11px, rgba(255,255,255,.018) 11px 12px), repeating-linear-gradient(-45deg, transparent 0 11px, rgba(255,255,255,.018) 11px 12px); }
+
+/* cards */
+.mu-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mu-three { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 6px; }
+.mu-card { --tone: var(--sand); position: relative; overflow: hidden; min-width: 0; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); border-bottom: 3px solid var(--tone); border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.mu-card span { display: block; font-size: 11.5px; color: var(--tone); }
+.mu-card b { display: block; font: 700 18px/1.5 var(--kufi); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mu-card.big b { font-size: 29px; }
+.mu-card.vault { background: var(--well); }
+.mu-card.vault b { font-size: 28px; color: var(--sand); }
+.mu-card i { font-style: normal; font-size: 11px; color: var(--muted); }
+#view .mu .mu-card > svg.ic { position: absolute; left: -6px; bottom: -8px; width: 54px; height: 54px; stroke: var(--tone); stroke-width: 1.2; opacity: .18; }
+.mu-card.atk { --tone: #e07a6f; background: linear-gradient(200deg, rgba(184,84,80,.28), var(--panel-2) 70%); }
+.mu-card.hp { --tone: #8fbf72; background: linear-gradient(200deg, rgba(79,157,105,.28), var(--panel-2) 70%); }
+.mu-card.blue { --tone: #7fabd6; }
+
+/* roster */
+.mu-man { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 8px; margin-bottom: 6px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; }
+.mu-man.chief { border-color: var(--sand-dim); background: linear-gradient(270deg, rgba(200,162,92,.2), var(--panel-2) 65%); }
+.mu-no { width: 22px; font: 700 13px var(--kufi); color: var(--muted); text-align: center; }
+.mu-face { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--well); border: 2px solid var(--sand-dim); color: var(--sand); font-weight: 700; }
+.mu-man .who { flex: 1; min-width: 0; }
+.mu-man .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-man .who span { font-size: 11.5px; color: var(--sand); }
+.mu-rank { width: 30px; height: 34px; display: grid; place-items: center; background: var(--well); clip-path: polygon(0 0,100% 0,100% 72%,50% 100%,0 72%); }
+.mu-acts { flex-basis: 100%; display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+
+/* recruit tiles */
+.mu-shop { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.mu-tile { flex: 0 0 104px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.mu-tile.on { border-color: var(--sand); background: rgba(200,162,92,.14); box-shadow: inset 0 0 0 1px var(--sand); }
+.mu-tile b { font-size: 12px; white-space: nowrap; }
+.mu-tile small { display: flex; gap: 6px; font-size: 10.5px; color: var(--muted); }
+.mu-tile strong { width: 100%; text-align: center; font-size: 12px; color: var(--sand); background: var(--well); border-radius: 3px; }
+
+/* controls */
+.mu label { margin: 10px 0 4px; font-size: 12px; }
+.mu .mu-in { width: 100%; min-width: 0; height: 44px; padding: 6px 12px; background: var(--well); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 700; }
+.mu-pair { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
+.mu-btns { display: flex; gap: 8px; margin-top: 8px; }
+.mu .mu-btn { --c: var(--sand); flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); border: 0; border-radius: 4px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.35);
+  background: linear-gradient(var(--c),var(--c)) top right/9px 2px, linear-gradient(var(--c),var(--c)) top right/2px 9px, linear-gradient(var(--c),var(--c)) bottom left/9px 2px, linear-gradient(var(--c),var(--c)) bottom left/2px 9px, var(--line); background-repeat: no-repeat; }
+.mu .mu-btn.gold { --c: #fff0c8; color: #171208; background-color: var(--sand); }
+#view .mu .mu-btn.gold svg.ic { stroke: #171208; }
+.mu .mu-btn.danger { --c: var(--red); color: #f0a6a2; background-color: #2a1c1d; }
+.mu .mu-btn.small { min-height: 40px; font-size: 12.5px; }
+.mu .mu-in:focus, .mu button:focus-visible, .mu-tile:focus-visible { outline: 2px solid var(--sand); outline-offset: 1px; }
+.mu-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ---------------------------------------------------------------------------
+   carried over from v3 (these are the site's own fixes, not Claude's):
+   1. the side rail is a desktop control and is removed on a phone
+   2. the fixed bottom navigation never covers the last panel
+   3. the unit screen uses the width of a desktop instead of a narrow column
+   --------------------------------------------------------------------------- */
+@media (max-width: 520px) {
+  .rail { display: none !important; }
+  .view.with-rail { padding-inline: 0 !important; }
+}
+
+#screen-game { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 900px) {
+  .app:has(#view .mu-screen) { max-width: 1040px; }
+  .mu-screen { margin-inline: auto; }
+}
+
+/* the top bar on a phone: the avatar keeps its margin at the inline start and
+   the resource pills wrap beneath it instead of running into it */
+@media (max-width: 520px) {
+  .topbar { overflow: visible; background: var(--bg); }
+  .hud { flex-wrap: wrap; overflow: visible; row-gap: 6px; padding-inline: 2px; }
+  .hud .chip { flex: 0 0 auto; }
+  .hud .avatar-chip { margin-inline-start: 2px; }
+}
