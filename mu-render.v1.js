@@ -31,9 +31,16 @@ const MU_LINE = {
   exit: '<path d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4"/>'
 };
 
-const muIcon = (k) => MU_RENDER[k]
-  ? `<span class="gi gi-${k}"><img class="ic" src="${MU_RENDER[k]}" alt=""></span>`
-  : `<span class="gi gi-${k}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${MU_LINE[k] || ''}</svg></span>`;
+/* the markup names slots by what they mean; the renders are named by what they
+   show, so old slot names map onto the render that replaced them */
+const MU_ALIAS = { members: 'soldiers', coin: 'treasury', helmet: 'infantry', swords: 'attack', heart: 'health' };
+
+const muIcon = (k) => {
+  const r = MU_ALIAS[k] || k;
+  return MU_RENDER[r]
+    ? `<span class="gi gi-${k}"><img class="ic" src="${MU_RENDER[r]}" alt=""></span>`
+    : `<span class="gi gi-${k}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${MU_LINE[k] || ''}</svg></span>`;
+};
 
 /* sizes and the crest plate live with the art, so the swap stays one file */
 (function () {
