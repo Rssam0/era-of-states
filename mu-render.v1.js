@@ -52,7 +52,7 @@ const muIcon = (k) => {
 #view .mu .mu-nav .gi img.ic { width: 34px; height: 34px; }
 #view .mu .mu-h .gi img.ic { width: 24px; height: 24px; }
 #view .mu .mu-btn .gi img.ic { width: 22px; height: 22px; }
-#view .mu .mu-meta .gi img.ic { width: 20px; height: 20px; vertical-align: -4px; }
+#view .mu .mu-meta .gi img.ic { width: 24px; height: 24px; vertical-align: -5px; }
 /* the stat card's icon stays the big faint watermark the design wants, but a
    photo render needs more presence than a line icon did */
 #view .mu .mu-card > .gi { position: absolute; left: -4px; bottom: -6px; opacity: .42; }
