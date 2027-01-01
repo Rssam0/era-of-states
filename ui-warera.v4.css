@@ -117,28 +117,49 @@
 }
 
 /* ---------------------------------------------------------------------------
-   one navigation per breakpoint: the sidebar on a desktop, the bottom bar on a
-   phone. The sidebar now carries all fourteen destinations (the six primary
+   one navigation per breakpoint: a docked sidebar on a desktop, the bottom bar
+   on a phone. The sidebar carries all fourteen destinations (the six primary
    screens as well), so hiding the bar on a desktop loses no screen.
    --------------------------------------------------------------------------- */
 .rail-sep { width: 78%; height: 0; margin: 5px auto; border: 0; border-top: 1px solid var(--line); }
 
 @media (min-width: 521px) {
   .tabs { display: none !important; }
+
+  /* two columns: the screens on the right, the sidebar docked on the left, so
+     the navigation belongs to the page instead of floating at the window edge */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 96px; column-gap: 10px; max-width: 826px; align-items: start; }
+  .app:has(#rail[hidden]) { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+  .app > .topbar { grid-column: 1 / -1; grid-row: 1; }
+  #screen-game, #screen-entry { grid-column: 1; grid-row: 2; min-width: 0; }
+
   .rail {
+    position: sticky;
+    inset: auto;
+    top: 110px;
+    grid-column: 2;
+    grid-row: 2;
     width: 96px;
-    max-height: calc(100vh - 168px);
+    max-height: calc(100vh - 120px);
     overflow-y: auto;
     overscroll-behavior: contain;
     gap: 1px;
     padding: 8px 6px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
     scrollbar-width: none;
   }
   .rail::-webkit-scrollbar { display: none; }
   .rail button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; padding: 8px 3px; }
   .rail button svg { width: 19px; height: 19px; }
-  .view.with-rail { padding-inline-end: 106px; }
+  .view.with-rail { padding-inline-end: 0; }
   #screen-game { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
   .toast { bottom: 20px; }
   .checker { padding-bottom: 18px; }
+}
+
+/* the unit screen keeps its full 1040 content column, with the sidebar beside it */
+@media (min-width: 900px) {
+  .app:has(#view .mu-screen) { max-width: 1146px; }
 }
