@@ -544,43 +544,6 @@ h3.sec { margin: 14px 0 6px; font-size: 13px; color: var(--sand); font-weight: 7
   color: var(--mu-text);
 }
 
-/* Mobile shell: give the screen its actual width.
-   The desktop side rail is not useful beside a phone layout. */
-@media (max-width: 520px) {
-  .rail {
-    position: relative !important;
-    inset: auto !important;
-    top: auto !important;
-    width: 100%;
-    display: flex !important;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    padding: 5px;
-    margin: 5px 0 10px;
-    background: var(--panel);
-  }
-
-  .rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  .rail button {
-    flex: 0 0 auto;
-    width: auto !important;
-    min-width: 54px;
-    padding: 8px 9px;
-  }
-
-  .view.with-rail {
-    padding-inline-end: 0 !important;
-  }
-}
-
 /* Main container */
 .mu-screen .mu-panel {
   background: var(--mu-surface);
