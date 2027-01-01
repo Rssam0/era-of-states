@@ -1,0 +1,78 @@
+/* Military unit screen. Load after style.css and ui-warera.v2.css.
+   Everything is scoped to .mu. Delete the @import if external fonts are not allowed. */
+@import url("https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&display=swap");
+
+.mu { --kufi: "Reem Kufi", "Noto Naskh Arabic", Tahoma, sans-serif; --well: #0d0f12; margin: 12px 0; }
+.mu svg.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--sand); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* framed panel: double rule with sand corner brackets */
+.mu-panel { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 12px; margin-bottom: 14px; box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--line); }
+.mu-panel::before, .mu-panel::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--sand); pointer-events: none; }
+.mu-panel::before { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.mu-panel::after { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+
+.mu-h { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 700 17px/1.4 var(--kufi); color: var(--ink); }
+.mu-h::after { content: ""; order: 1; flex: 1; height: 5px; border-block: 1px solid var(--sand-dim); opacity: .6; }
+.mu-h small { order: 2; font: 600 13px var(--kufi); color: var(--sand); }
+
+/* banner */
+.mu-banner { padding: 0; overflow: hidden; }
+.mu-flag { display: flex; align-items: center; gap: 14px; padding: 18px 16px 16px; border-bottom: 2px solid var(--sand-dim);
+  background: repeating-linear-gradient(135deg, transparent 0 9px, rgba(200,162,92,.05) 9px 10px), linear-gradient(200deg, #1e2d3f, var(--panel) 75%); }
+.mu-emblem { width: 92px; height: 108px; flex: none; }
+.mu-id { min-width: 0; }
+.mu-kicker { font-size: 12px; color: var(--muted); }
+.mu-name { margin: 2px 0 8px; font: 700 28px/1.35 var(--kufi); color: var(--ink); overflow-wrap: anywhere; }
+.mu-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 14px 3px 10px; font-size: 12px; font-weight: 700; color: #171208; background: var(--sand);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 8px 50%); }
+.mu .mu-badge svg.ic { width: 14px; height: 14px; stroke: #171208; }
+.mu-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+.mu-meta > div { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--panel-2); min-width: 0; }
+.mu-meta span, .mu-num span { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.mu-meta b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-meta > div > div { min-width: 0; }
+
+/* war chest */
+.mu-chest { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; }
+.mu-vault { padding: 10px 12px; background: var(--well); border: 1px solid var(--sand-dim); border-radius: 4px; }
+.mu-vault .top { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.mu-vault b { font: 700 32px/1.5 var(--kufi); color: var(--sand); }
+.mu-vault i { font-style: normal; font-size: 12px; color: var(--muted); margin-inline-start: 6px; }
+
+/* strength */
+.mu-power { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mu-num { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; }
+.mu-num b { display: block; font: 700 25px/1.4 var(--kufi); font-variant-numeric: tabular-nums; }
+.mu-num.atk { border-bottom: 3px solid var(--red); }
+.mu-num.hp { border-bottom: 3px solid var(--green); }
+.mu .mu-num.atk svg.ic { stroke: var(--red); width: 30px; height: 30px; }
+.mu .mu-num.hp svg.ic { stroke: var(--green); width: 30px; height: 30px; }
+.mu-minor { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 10px; text-align: center; }
+.mu-minor > div + div { border-inline-start: 1px solid var(--line); }
+.mu-minor span { display: block; font-size: 11px; color: var(--muted); }
+.mu-minor b { font: 700 18px var(--kufi); }
+
+/* roster */
+.mu-man { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; }
+.mu-man + .mu-man { margin-top: 6px; }
+.mu-man.chief { border-inline-start: 3px solid var(--sand); }
+.mu-face { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--well); border: 2px solid var(--sand-dim); color: var(--sand); font-weight: 700; }
+.mu-man .who { flex: 1; min-width: 0; }
+.mu-man .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-man .who span { font-size: 12px; color: var(--sand); }
+.mu-acts { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+/* controls */
+.mu .mu-in { width: 100%; min-width: 0; height: 44px; padding: 6px 12px; background: var(--well); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 700; }
+.mu .mu-in:focus { outline: 2px solid var(--sand); outline-offset: 1px; }
+.mu label { margin: 10px 0 4px; font-size: 12px; }
+.mu-pair { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
+.mu-btns { display: flex; gap: 8px; margin-top: 8px; }
+.mu .mu-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 10px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--sand-dim); color: var(--ink); font-size: 14px; font-weight: 700; box-shadow: inset 0 -3px 0 rgba(0,0,0,.3); }
+#view .mu .mu-btn svg { margin: 0; stroke: var(--sand); }
+.mu .mu-btn.gold { background: var(--sand); border-color: var(--sand); color: #171208; }
+#view .mu .mu-btn.gold svg { stroke: #171208; }
+.mu .mu-btn.danger { color: #f0a6a2; border-color: #5a2f2d; background: transparent; }
+.mu .mu-btn.small { min-height: 40px; font-size: 13px; }
+.mu button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mu-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
