@@ -520,57 +520,495 @@ h3.sec { margin: 14px 0 6px; font-size: 13px; color: var(--sand); font-weight: 7
 .warn-list li { color: #e0b45c; }
 .block-list li { color: #e06c6c; }
 
-@media (max-width: 420px) {
-    .hud .chip.stat { padding: 2px 5px; font-size: 11px; gap: 2px; }
-    .hud .chip.stat .bar-mini { display: none; }
-    .hud .chip.stat .cost { font-size: 10px; }
+
+/* =========================================================
+   MILITARY UNIT SCREEN
+   War Era-inspired mobile interface
+   Append after existing style.css
+   ========================================================= */
+
+.mu-screen {
+  --mu-accent: #7199b5;
+  --mu-accent-soft: rgba(113, 153, 181, .12);
+  --mu-accent-line: rgba(113, 153, 181, .42);
+  --mu-surface: #191e24;
+  --mu-surface-2: #20262e;
+  --mu-surface-3: #11151a;
+  --mu-border: #303944;
+  --mu-text: #e5e9ed;
+  --mu-muted: #929da9;
+
+  direction: rtl;
+  width: 100%;
+  min-width: 0;
+  color: var(--mu-text);
 }
 
-@media (max-width: 420px) {
-    .hud { gap: 4px; }
-    .hud .chip[data-tip="country"] { display: none; }
-    .hud .chip.stat b { font-size: 11px; }
-}
-
-/* ---------------------------------------------------- phone layout rework
-   On a phone the boxes outweighed the numbers: every field sat in its own
-   bordered tile, so a card read as a grid of frames. This flattens the tiles
-   into plain rows, shrinks type one step, and gives the two numbers that
-   matter (treasury, manpower) their own line. Nothing is removed. */
+/* Mobile shell: give the screen its actual width.
+   The desktop side rail is not useful beside a phone layout. */
 @media (max-width: 520px) {
-    .card { padding: 10px 11px; margin: 9px 0; border-radius: 10px; }
-    .card h2 { font-size: 14px; margin: 0 0 6px; }
-    .card h3 { font-size: 12.5px; margin: 10px 0 5px; }
-    .card p, .hint, .purpose, .sub { font-size: 12px; line-height: 1.6; }
+  .rail {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    width: 100%;
+    display: flex !important;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 5px;
+    margin: 5px 0 10px;
+    background: var(--panel);
+  }
 
-    .kv-grid { grid-template-columns: 1fr 1fr; gap: 0 12px; }
-    .kv { background: transparent; border: 0; border-radius: 0; padding: 4px 0; }
-    .kv .k { font-size: 10.5px; }
-    .kv .v { font-size: 13px; }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
 
-    .row { padding: 4px 0; gap: 8px; }
-    .row .label { font-size: 12px; }
-    .row .value { font-size: 12.5px; }
+  .rail button {
+    flex: 0 0 auto;
+    width: auto !important;
+    min-width: 54px;
+    padding: 8px 9px;
+  }
 
-    .list { gap: 0; }
-    .item {
-            background: transparent; border: 0; border-bottom: 1px solid rgba(42,49,58,.65);
-            border-radius: 0; padding: 8px 0;
-    }
-      .item:last-child { border-bottom: 0; }
-      .item .title { font-size: 13px; }
-      .item .sub { font-size: 11.5px; }
-      .item .actions { margin-top: 6px; gap: 6px; }
-      .small-btn { padding: 4px 9px; font-size: 11.5px; }
-      input, select, textarea { padding: 6px 8px; font-size: 13px; }
-      .hero h1 { font-size: 22px; }
-      .chip { padding: 4px 8px; font-size: 11px; }
+  .view.with-rail {
+    padding-inline-end: 0 !important;
+  }
 }
-/* the two numbers that carry the unit: treasury and manpower */
-.unit-top { display: flex; gap: 10px; margin: 4px 0 6px; }
-.unit-top > div { flex: 1; min-width: 0; }
-.unit-top .k { font-size: 10.5px; color: var(--muted); margin-bottom: 1px; }
-.unit-top .v { font-size: 23px; font-weight: 700; color: var(--sand); font-variant-numeric: tabular-nums; line-height: 1.1; }
-.unit-quiet { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-top: 2px; }
-.unit-quiet .q { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); padding: 2px 0; }
-.unit-quiet .q b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Main container */
+.mu-screen .mu-panel {
+  background: var(--mu-surface);
+  border: 1px solid var(--mu-border);
+  border-radius: 13px;
+  padding: 13px;
+  margin: 9px 0;
+  overflow: hidden;
+}
+
+/* =========================================================
+   UNIT HEADER
+   ========================================================= */
+
+.mu-hero {
+  padding: 3px 1px 14px;
+  border-bottom: 1px solid var(--mu-border);
+}
+
+.mu-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mu-muted);
+  font-size: 10px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.mu-kicker::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mu-accent);
+}
+
+.mu-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.mu-title {
+  margin: 0;
+  min-width: 0;
+  color: var(--mu-text);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.mu-commander-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid rgba(113, 153, 181, .4);
+  border-radius: 5px;
+  background: var(--mu-accent-soft);
+  color: #a7c4d9;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Four information fields */
+.mu-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.mu-meta-item {
+  min-width: 0;
+}
+
+.mu-meta-label {
+  color: var(--mu-muted);
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+
+.mu-meta-value {
+  color: var(--mu-text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================
+   SECTION HEADINGS
+   ========================================================= */
+
+.mu-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 17px 1px 8px;
+  color: #aab5bf;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mu-section-count {
+  color: var(--mu-muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* =========================================================
+   STATISTICS: ONE INTEGRATED PANEL
+   ========================================================= */
+
+.mu-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--mu-surface-2);
+  border: 1px solid var(--mu-border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.mu-stat {
+  min-width: 0;
+  min-height: 65px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.mu-stat:nth-child(odd) {
+  border-inline-end: 1px solid var(--mu-border);
+}
+
+.mu-stat:nth-child(n+3) {
+  border-top: 1px solid var(--mu-border);
+}
+
+.mu-stat:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-inline-end: 0;
+}
+
+.mu-stat-label {
+  color: var(--mu-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.mu-stat-value {
+  color: var(--mu-text);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.mu-stat-value.accent {
+  color: #a8c5d9;
+}
+
+.mu-stat-unit {
+  color: var(--mu-accent);
+  font-size: 10px;
+  font-weight: 700;
+  margin-inline-start: 5px;
+}
+
+/* =========================================================
+   MEMBER ROSTER
+   ========================================================= */
+
+.mu-roster {
+  background: var(--mu-surface-2);
+  border: 1px solid var(--mu-border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.mu-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+}
+
+.mu-member + .mu-member {
+  border-top: 1px solid rgba(48, 57, 68, .8);
+}
+
+.mu-member-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mu-member-name {
+  color: var(--mu-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mu-member-rank {
+  color: var(--mu-muted);
+  font-size: 10px;
+  margin-top: 2px;
+}
+
+.mu-member-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mu-member-actions button {
+  padding: 5px 7px;
+  font-size: 10px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.mu-member-actions .mu-remove {
+  color: #d99591;
+  border-color: rgba(184, 84, 80, .45);
+  background: rgba(184, 84, 80, .07);
+}
+
+.mu-empty {
+  padding: 13px 10px;
+  color: var(--mu-muted);
+  font-size: 12px;
+}
+
+/* =========================================================
+   TREASURY AND RESOURCE INPUTS
+   ========================================================= */
+
+.mu-field {
+  margin-top: 7px;
+}
+
+.mu-field label {
+  display: block;
+  color: var(--mu-muted);
+  font-size: 10.5px;
+  margin: 0 0 5px;
+}
+
+.mu-field input,
+.mu-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0 11px;
+  border: 1px solid var(--mu-border);
+  border-radius: 7px;
+  background: var(--mu-surface-3);
+  color: var(--mu-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  direction: rtl;
+}
+
+.mu-field input:focus,
+.mu-field select:focus {
+  outline: none;
+  border-color: var(--mu-accent);
+  box-shadow: 0 0 0 2px var(--mu-accent-soft);
+}
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.mu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.mu-actions .mu-action {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 7px;
+  border: 1px solid var(--mu-border);
+  border-radius: 7px;
+  background: var(--mu-surface-2);
+  color: var(--mu-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.mu-actions .mu-action.primary {
+  background: var(--mu-accent-soft);
+  border-color: var(--mu-accent-line);
+  color: #b5cfe1;
+}
+
+.mu-actions .mu-action.danger {
+  background: rgba(184, 84, 80, .07);
+  border-color: rgba(184, 84, 80, .4);
+  color: #d99591;
+}
+
+.mu-actions .mu-action.wide {
+  grid-column: 1 / -1;
+}
+
+.mu-actions .mu-action:active {
+  transform: translateY(1px);
+}
+
+.mu-actions .mu-action:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   EMPTY / NO UNIT STATE
+   ========================================================= */
+
+.mu-unit-empty {
+  padding: 18px 10px;
+  text-align: center;
+  color: var(--mu-muted);
+  font-size: 12px;
+}
+
+.mu-unit-list {
+  background: var(--mu-surface-2);
+  border: 1px solid var(--mu-border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.mu-unit-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 10px;
+}
+
+.mu-unit-option + .mu-unit-option {
+  border-top: 1px solid var(--mu-border);
+}
+
+.mu-unit-option-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mu-unit-option-name {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mu-unit-option-country {
+  font-size: 10px;
+  color: var(--mu-muted);
+  margin-top: 3px;
+}
+
+.mu-unit-option button {
+  flex: 0 0 auto;
+}
+
+/* =========================================================
+   SMALL SCREEN SAFETY
+   ========================================================= */
+
+@media (max-width: 360px) {
+  .mu-screen .mu-panel {
+    padding: 10px;
+  }
+
+  .mu-title {
+    font-size: 20px;
+  }
+
+  .mu-meta {
+    gap: 5px;
+  }
+
+  .mu-meta-label {
+    font-size: 9px;
+  }
+
+  .mu-meta-value {
+    font-size: 10.5px;
+  }
+
+  .mu-member-actions {
+    gap: 3px;
+  }
+
+  .mu-member-actions button {
+    padding: 4px 5px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-screen *,
+  .mu-screen *::before,
+  .mu-screen *::after {
+    transition: none !important;
+    animation: none !important;
+  }
