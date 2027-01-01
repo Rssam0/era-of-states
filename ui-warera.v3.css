@@ -102,7 +102,9 @@
    and the resource pills wrap beneath it instead of running into it or pushing
    it off the edge of the screen */
 @media (max-width: 520px) {
-  .topbar { overflow: visible; }
+  /* two rows of chips need an opaque header: the gradient it had let the
+     scrolled card show through behind the second row */
+  .topbar { overflow: visible; background: var(--bg); }
   .hud {
     flex-wrap: wrap;
     overflow: visible;
