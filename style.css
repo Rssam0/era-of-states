@@ -1012,3 +1012,90 @@ h3.sec { margin: 14px 0 6px; font-size: 13px; color: var(--sand); font-weight: 7
     transition: none !important;
     animation: none !important;
   }
+
+/* =========================================================
+   CRAFT PASS on top of the review structure
+   The structure and hierarchy are the review's; the palette is the site's
+   own (--sand, --panel, --line, --ink, --muted) and the icons come from the
+   site's existing icon set. Nothing here introduces a new colour.
+   ========================================================= */
+
+/* the review layer's own colours are replaced by the site's palette */
+.mu-screen {
+  --mu-accent: var(--sand);
+  --mu-accent-soft: rgba(200, 162, 92, .12);
+  --mu-accent-line: rgba(200, 162, 92, .42);
+  --mu-surface: var(--panel);
+  --mu-surface-2: var(--panel-2);
+  --mu-surface-3: var(--bg);
+  --mu-border: var(--line);
+  --mu-text: var(--ink);
+  --mu-muted: var(--muted);
+}
+
+/* 1. the nav strip sits under the header: the page becomes a column and the
+      rail is ordered right after the top bar, so it can never cover it */
+@media (max-width: 520px) {
+  .app { display: flex; flex-direction: column; }
+  .app > .topbar { order: 0; }
+  .app > .rail { order: 1; }
+  .app > .screen,
+  .app > nav#tabs,
+  .app > main { order: 2; }
+  .rail { position: static !important; inset: auto !important; }
+}
+
+/* 2. nothing is cut off: the status chips wrap onto a second row instead of
+      running out of the right edge */
+@media (max-width: 520px) {
+  .hud { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+  .hud .chip { flex: 0 0 auto; }
+}
+
+/* 3. the unit identity stays in view while its card is scrolled */
+.mu-panel { overflow: visible; }
+.mu-hero {
+  position: sticky;
+  top: 96px;
+  z-index: 3;
+  background: var(--mu-surface);
+  border-radius: 13px 13px 0 0;
+}
+#mu-stats, #mu-members, #mu-treasury, #mu-papers { scroll-margin-top: 190px; }
+
+/* 4. the craft the review removed: crest, banner, badges, tab row, stat icons */
+.mu-hero-top { display: flex; align-items: center; gap: 11px; }
+.mu-hero-id { min-width: 0; flex: 1; }
+.mu-crest { flex: 0 0 auto; line-height: 0; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .38)); }
+.mu-hero {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(200, 162, 92, .12), rgba(200, 162, 92, 0) 62%),
+    var(--mu-surface);
+}
+.mu-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.mu-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; line-height: 1.4; padding: 3px 8px;
+  border-radius: 999px; border: 1px solid var(--mu-border);
+  background: rgba(23, 26, 31, .85); color: var(--mu-muted);
+}
+.mu-badge svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.7; flex: 0 0 auto; }
+.mu-badge img { display: block; }
+.mu-badge.sand { color: var(--sand); border-color: var(--sand-dim); background: rgba(200, 162, 92, .08); }
+
+.mu-tabs {
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--mu-border); margin: 4px 0 12px;
+}
+.mu-tabs::-webkit-scrollbar { display: none; }
+.mu-tab {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+  padding: 8px 9px 9px; text-decoration: none;
+  color: var(--mu-muted); font-size: 11.5px;
+  border-bottom: 2px solid transparent;
+}
+.mu-tab svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+.mu-tab:active, .mu-tab:focus-visible { color: var(--mu-accent); border-bottom-color: var(--mu-accent); }
+
+.mu-stat-label { display: flex; align-items: center; gap: 5px; }
+.mu-stat-label svg { width: 13px; height: 13px; stroke: var(--mu-accent); fill: none; stroke-width: 1.7; flex: 0 0 auto; }
