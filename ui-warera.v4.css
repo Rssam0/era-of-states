@@ -44,14 +44,22 @@
 /* cards */
 .mu-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mu-three { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 6px; }
-.mu-card { --tone: var(--sand); position: relative; overflow: hidden; min-width: 0; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); border-bottom: 3px solid var(--tone); border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-.mu-card span { display: block; font-size: 11.5px; color: var(--tone); }
-.mu-card b { display: block; font: 700 21px/27px var(--kufi); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mu-card.big b { font-size: 34px; line-height: 43.5px; }
+/* War Era's card language, mirrored for RTL: the word on top in muted type, then a
+   small flat glyph and the number on one baseline. The glyph sits on the right edge
+   with the number to its left, so the label and the glyph share an edge the way they
+   do in the original. The glyph is a bullet for the number, never a watermark. */
+.mu-card { --tone: var(--sand); position: relative; display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 4px; row-gap: 2px; min-width: 0; padding: 7px 8px; background: var(--panel-2); border: 1px solid var(--line); border-bottom: 3px solid var(--tone); border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.mu-card > span { grid-column: 1 / -1; grid-row: 1; display: block; font-size: 10px; line-height: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-card > svg.gl { grid-row: 2; width: 16px; height: 16px; flex: none; fill: currentColor; color: var(--tone); }
+.mu-card > b { grid-row: 2; font-family: var(--kufi); font-weight: 700; font-size: 20px; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mu-card.vault { background: var(--well); }
-.mu-card.vault b { font-size: 32px; line-height: 42px; color: var(--sand); }
-.mu-card i { font-style: normal; font-size: 11px; color: var(--muted); }
-#view .mu .mu-card > svg.ic { position: absolute; left: -6px; bottom: -8px; width: 54px; height: 54px; stroke: var(--tone); stroke-width: 1.2; opacity: .18; }
+.mu-card > i { grid-row: 2; justify-self: start; font-style: normal; font-size: 10px; color: var(--muted); }
+@media (max-width: 380px) {
+  .mu-card { padding: 6px 7px; }
+  .mu-card > span { font-size: 9.5px; line-height: 12px; }
+  .mu-card > svg.gl { width: 15px; height: 15px; }
+  .mu-card > b { font-size: 19px; line-height: 23px; }
+}
 .mu-card.atk { --tone: #e07a6f; background: linear-gradient(200deg, rgba(184,84,80,.28), var(--panel-2) 70%); }
 .mu-card.hp { --tone: #8fbf72; background: linear-gradient(200deg, rgba(79,157,105,.28), var(--panel-2) 70%); }
 .mu-card.blue { --tone: #7fabd6; }
