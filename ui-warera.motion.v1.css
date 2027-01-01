@@ -1,0 +1,41 @@
+/* Motion layer for the unit screen. Animates only transform and opacity. */
+
+/* pressed state, every button and tile */
+#view button, #tabs button, #rail button, .mu-tile, .mu-h[role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform 90ms cubic-bezier(.2,.8,.4,1), opacity 90ms linear; }
+#view button:not([disabled]):active, #view .mu button:not([disabled]):active, #view .mu-tile:active { transform: translateY(2px) scale(.96); opacity: .85; }
+#tabs button:active, #rail button:active { transform: scale(.92); }
+.mu-h[role="button"] { cursor: pointer; user-select: none; }
+.mu-h[role="button"]:active { opacity: .7; }
+
+/* section header flash */
+.mu-h { position: relative; }
+.mu-h::after { content: ""; position: absolute; inset: 0; background: var(--sand); opacity: 0; pointer-events: none; }
+
+/* sliding tab indicator */
+.mu-nav { position: relative; }
+.mu .mu-nav button, .mu .mu-nav button:first-child { border-bottom-color: transparent; background: none; color: var(--muted); }
+.mu .mu-nav button.mu-cur { color: var(--sand); }
+.mu-ink { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--sand); pointer-events: none; }
+
+/* attack and health stripes (decoration, not a gauge) */
+.mu-card.atk, .mu-card.hp { border-bottom-color: transparent; }
+.mu-card.atk::after, .mu-card.hp::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--tone); transform-origin: right; }
+
+/* floating gain / cost */
+.mu-delta { position: absolute; top: 6px; left: 8px; z-index: 2; font: 700 14px sans-serif; opacity: 0; pointer-events: none; }
+.mu-delta.up { color: #9fd3ad; }
+.mu-delta.down { color: #f0a6a2; }
+
+/* waiting for the server */
+.mu .mu-btn { position: relative; overflow: hidden; }
+.mu .mu-btn.mu-wait::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: #fff; opacity: .14; animation: mu-sweep 900ms linear infinite; pointer-events: none; }
+@keyframes mu-sweep { from { transform: translateX(250%); } to { transform: translateX(-100%); } }
+
+/* rejected action */
+.toast.bad { animation: mu-no 280ms ease-in-out; }
+@keyframes mu-no { 25% { transform: translateX(7px); } 50% { transform: translateX(-6px); } 75% { transform: translateX(3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast.bad, .mu .mu-btn.mu-wait::after { animation: none; }
+  #view button, #tabs button, #rail button, .mu-tile, .mu-h { transition: none; }
+}
