@@ -46,10 +46,10 @@
 .mu-three { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 6px; }
 .mu-card { --tone: var(--sand); position: relative; overflow: hidden; min-width: 0; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); border-bottom: 3px solid var(--tone); border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
 .mu-card span { display: block; font-size: 11.5px; color: var(--tone); }
-.mu-card b { display: block; font: 700 18px/1.5 var(--kufi); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mu-card.big b { font-size: 29px; }
+.mu-card b { display: block; font: 700 21px/27px var(--kufi); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mu-card.big b { font-size: 34px; line-height: 43.5px; }
 .mu-card.vault { background: var(--well); }
-.mu-card.vault b { font-size: 28px; color: var(--sand); }
+.mu-card.vault b { font-size: 32px; line-height: 42px; color: var(--sand); }
 .mu-card i { font-style: normal; font-size: 11px; color: var(--muted); }
 #view .mu .mu-card > svg.ic { position: absolute; left: -6px; bottom: -8px; width: 54px; height: 54px; stroke: var(--tone); stroke-width: 1.2; opacity: .18; }
 .mu-card.atk { --tone: #e07a6f; background: linear-gradient(200deg, rgba(184,84,80,.28), var(--panel-2) 70%); }
