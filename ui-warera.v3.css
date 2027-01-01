@@ -97,3 +97,18 @@
   .rail { display: none !important; }
   .view.with-rail { padding-inline: 0 !important; }
 }
+
+/* the top bar on a phone: the avatar keeps its own margin at the inline start
+   and the resource pills wrap beneath it instead of running into it or pushing
+   it off the edge of the screen */
+@media (max-width: 520px) {
+  .topbar { overflow: visible; }
+  .hud {
+    flex-wrap: wrap;
+    overflow: visible;
+    row-gap: 6px;
+    padding-inline: 2px;
+  }
+  .hud .chip { flex: 0 0 auto; }
+  .hud .avatar-chip { margin-inline-start: 2px; }
+}
