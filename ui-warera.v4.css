@@ -9,10 +9,12 @@
 .mu-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mu-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(15,17,20,.96)); }
 .mu-online { position: absolute; z-index: 1; top: 8px; left: 8px; display: flex; align-items: center; gap: 5px; padding: 2px 10px; font-size: 12px; font-weight: 700; background: var(--well); border: 1px solid var(--sand-dim); border-radius: 6px; }
-.mu-head { position: absolute; z-index: 1; inset-inline: 12px; bottom: 10px; display: flex; align-items: flex-end; gap: 10px; }
+/* the crest keeps its own column: 18px of air plus a gutter on the name side,
+   so no letter of the unit name can ever sit under the crest at any width */
+.mu-head { position: absolute; z-index: 1; inset-inline: 12px; bottom: 10px; display: flex; align-items: flex-end; gap: 18px; }
 .mu-crest { flex: none; padding: 5px; background: var(--well); border: 2px solid var(--sand); border-radius: 8px; box-shadow: 0 6px 14px rgba(0,0,0,.6), inset 0 0 0 3px var(--panel-2); }
 .mu-emblem { display: block; width: 74px; height: 88px; }
-.mu-id { flex: 1; min-width: 0; text-shadow: 0 2px 4px #000; }
+.mu-id { flex: 1; min-width: 0; padding-inline-end: 8px; text-shadow: 0 2px 4px #000; }
 .mu-kicker { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--sand); }
 .mu-name { margin: 0 0 4px; font: 700 27px/1.4 var(--kufi); overflow-wrap: anywhere; }
 .mu-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 14px; font-size: 11.5px; font-weight: 700; color: #171208; background: var(--sand); text-shadow: none; clip-path: polygon(0 0,100% 0,100% 100%,0 100%,8px 50%); }
