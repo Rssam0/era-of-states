@@ -1,0 +1,417 @@
+/* Military unit screen v4. Load after style.css and ui-warera.v2.css (replaces v3). */
+@import url("https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&display=swap");
+
+.mu { --kufi: "Reem Kufi", "Noto Naskh Arabic", Tahoma, sans-serif; --well: #0d0f12; margin: 0 -12px 12px; line-height: 1.45; }
+#view .mu svg.ic { width: 16px; height: 16px; flex: none; margin: 0; fill: none; stroke: var(--sand); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; opacity: 1; }
+
+/* cover */
+.mu-cover { position: relative; height: 226px; overflow: hidden; border-block: 1px solid var(--sand-dim); }
+.mu-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mu-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(15,17,20,.96)); }
+.mu-online { position: absolute; z-index: 1; top: 8px; left: 8px; display: flex; align-items: center; gap: 5px; padding: 2px 10px; font-size: 12px; font-weight: 700; background: var(--well); border: 1px solid var(--sand-dim); border-radius: 6px; }
+/* the crest keeps its own column: 18px of air plus a gutter on the name side,
+   so no letter of the unit name can ever sit under the crest at any width */
+.mu-head { position: absolute; z-index: 1; inset-inline: 12px; bottom: 10px; display: flex; align-items: flex-end; gap: 18px; }
+.mu-crest { flex: none; padding: 5px; background: var(--well); border: 2px solid var(--sand); border-radius: 8px; box-shadow: 0 6px 14px rgba(0,0,0,.6), inset 0 0 0 3px var(--panel-2); }
+.mu-emblem { display: block; width: 74px; height: 88px; }
+.mu-id { flex: 1; min-width: 0; padding-inline-end: 8px; text-shadow: 0 2px 4px #000; }
+.mu-kicker { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--sand); }
+.mu-name { margin: 0 0 4px; font: 700 27px/1.4 var(--kufi); overflow-wrap: anywhere; }
+.mu-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 14px; font-size: 11.5px; font-weight: 700; color: #171208; background: var(--sand); text-shadow: none; clip-path: polygon(0 0,100% 0,100% 100%,0 100%,8px 50%); }
+#view .mu .mu-badge svg.ic { width: 13px; height: 13px; stroke: #171208; }
+
+/* four plates */
+.mu-meta { display: grid; grid-template-columns: .8fr .8fr 1.2fr 1.2fr; gap: 4px; padding: 6px 8px; background: var(--well); }
+.mu-meta > div { min-width: 0; padding: 4px 6px; background: var(--panel-2); border: 1px solid var(--line); border-top: 2px solid var(--sand-dim); border-radius: 4px; }
+.mu-meta span { display: block; font-size: 11px; color: var(--sand); }
+.mu-meta b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* icon tabs */
+.mu-nav { display: flex; background: var(--panel); border-block: 1px solid var(--line); }
+.mu .mu-nav button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; font-size: 11px; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+.mu .mu-nav button:first-child { color: var(--sand); border-bottom-color: var(--sand); background: rgba(200,162,92,.1); }
+#view .mu .mu-nav svg.ic { width: 21px; height: 21px; }
+.mu-nav em { position: absolute; top: 3px; right: 50%; margin-right: -22px; min-width: 16px; padding: 0 4px; font: 700 10px/16px sans-serif; font-style: normal; color: #fff; background: var(--red); border-radius: 8px; }
+
+/* sections */
+/* the tab jumps must land below the sticky header: measured 140px on a phone,
+   so 150 keeps the section title visible under it */
+.mu-sec { scroll-margin-top: 150px; }
+.mu-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; font: 700 15px/1.4 var(--kufi); color: var(--sand); background: linear-gradient(90deg, var(--panel), var(--panel-2)); border-block: 1px solid var(--line); box-shadow: inset -4px 0 0 var(--sand); }
+.mu-h small { margin-inline-start: auto; padding: 1px 8px; font: 11px sans-serif; color: var(--muted); background: var(--well); border: 1px solid var(--line); border-radius: 4px; }
+.mu-body { padding: 10px; background: repeating-linear-gradient(45deg, transparent 0 11px, rgba(255,255,255,.018) 11px 12px), repeating-linear-gradient(-45deg, transparent 0 11px, rgba(255,255,255,.018) 11px 12px); }
+
+/* cards */
+.mu-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mu-three { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 6px; }
+/* War Era's card language, mirrored for RTL: the word on top in muted type, then a
+   small flat glyph and the number on one baseline. The glyph sits on the right edge
+   with the number to its left, so the label and the glyph share an edge the way they
+   do in the original. The glyph is a bullet for the number, never a watermark. */
+.mu-card { --tone: var(--sand); position: relative; display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 4px; row-gap: 2px; min-width: 0; padding: 7px 8px; background: var(--panel-2); border: 1px solid var(--line); border-bottom: 3px solid var(--tone); border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.mu-card > span { grid-column: 1 / -1; grid-row: 1; display: block; font-size: 10px; line-height: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-card > svg.gl { grid-row: 2; width: 16px; height: 16px; flex: none; fill: currentColor; color: var(--tone); }
+.mu-card > b { grid-row: 2; font-family: var(--kufi); font-weight: 700; font-size: 20px; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mu-card.vault { background: var(--well); }
+.mu-card > i { grid-row: 2; justify-self: start; font-style: normal; font-size: 10px; color: var(--muted); }
+@media (max-width: 380px) {
+  .mu-card { padding: 6px 7px; }
+  .mu-card > span { font-size: 9.5px; line-height: 12px; }
+  .mu-card > svg.gl { width: 15px; height: 15px; }
+  .mu-card > b { font-size: 19px; line-height: 23px; }
+}
+.mu-card.atk { --tone: #e07a6f; background: linear-gradient(200deg, rgba(184,84,80,.28), var(--panel-2) 70%); }
+.mu-card.hp { --tone: #8fbf72; background: linear-gradient(200deg, rgba(79,157,105,.28), var(--panel-2) 70%); }
+.mu-card.blue { --tone: #7fabd6; }
+
+/* roster */
+.mu-man { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 8px; margin-bottom: 6px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; }
+.mu-man.chief { border-color: var(--sand-dim); background: linear-gradient(270deg, rgba(200,162,92,.2), var(--panel-2) 65%); }
+.mu-no { width: 22px; font: 700 13px var(--kufi); color: var(--muted); text-align: center; }
+.mu-face { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--well); border: 2px solid var(--sand-dim); color: var(--sand); font-weight: 700; }
+.mu-man .who { flex: 1; min-width: 0; }
+.mu-man .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-man .who span { font-size: 11.5px; color: var(--sand); }
+.mu-rank { width: 30px; height: 34px; display: grid; place-items: center; background: var(--well); clip-path: polygon(0 0,100% 0,100% 72%,50% 100%,0 72%); }
+.mu-acts { flex-basis: 100%; display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+
+/* recruit tiles */
+.mu-shop { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.mu-tile { flex: 0 0 104px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.mu-tile.on { border-color: var(--sand); background: rgba(200,162,92,.14); box-shadow: inset 0 0 0 1px var(--sand); }
+.mu-tile b { font-size: 12px; white-space: nowrap; }
+.mu-tile small { display: flex; gap: 6px; font-size: 10.5px; color: var(--muted); }
+.mu-tile strong { width: 100%; text-align: center; font-size: 12px; color: var(--sand); background: var(--well); border-radius: 3px; }
+
+/* controls */
+.mu label { margin: 10px 0 4px; font-size: 12px; }
+.mu .mu-in { width: 100%; min-width: 0; height: 44px; padding: 6px 12px; background: var(--well); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 700; }
+.mu-pair { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
+.mu-btns { display: flex; gap: 8px; margin-top: 8px; }
+.mu .mu-btn { --c: var(--sand); flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); border: 0; border-radius: 4px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.35);
+  background: linear-gradient(var(--c),var(--c)) top right/9px 2px, linear-gradient(var(--c),var(--c)) top right/2px 9px, linear-gradient(var(--c),var(--c)) bottom left/9px 2px, linear-gradient(var(--c),var(--c)) bottom left/2px 9px, var(--line); background-repeat: no-repeat; }
+.mu .mu-btn.gold { --c: #fff0c8; color: #171208; background-color: var(--sand); }
+#view .mu .mu-btn.gold svg.ic { stroke: #171208; }
+.mu .mu-btn.danger { --c: var(--red); color: #f0a6a2; background-color: #2a1c1d; }
+.mu .mu-btn.small { min-height: 40px; font-size: 12.5px; }
+.mu .mu-in:focus, .mu button:focus-visible, .mu-tile:focus-visible { outline: 2px solid var(--sand); outline-offset: 1px; }
+.mu-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ---------------------------------------------------------------------------
+   carried over from v3 (these are the site's own fixes, not Claude's):
+   1. the side rail is a desktop control and is removed on a phone
+   2. the fixed bottom navigation never covers the last panel
+   3. the unit screen uses the width of a desktop instead of a narrow column
+   --------------------------------------------------------------------------- */
+@media (max-width: 520px) {
+  .rail { display: none !important; }
+  .view.with-rail { padding-inline: 0 !important; }
+}
+
+#screen-game { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 900px) {
+  .app:has(#view .mu-screen) { max-width: 1040px; }
+  .mu-screen { margin-inline: auto; }
+}
+
+/* the top bar on a phone: the avatar keeps its margin at the inline start and
+   the resource pills wrap beneath it instead of running into it */
+@media (max-width: 520px) {
+  .topbar { overflow: visible; background: var(--bg); }
+  .hud { flex-wrap: wrap; overflow: visible; row-gap: 6px; padding-inline: 2px; }
+  .hud .chip { flex: 0 0 auto; }
+  .hud .avatar-chip { margin-inline-start: 2px; }
+}
+
+/* ---------------------------------------------------------------------------
+   one navigation per breakpoint: a docked sidebar on a desktop, the bottom bar
+   on a phone. The sidebar carries all fourteen destinations (the six primary
+   screens as well), so hiding the bar on a desktop loses no screen.
+   --------------------------------------------------------------------------- */
+.rail-sep { width: 78%; height: 0; margin: 5px auto; border: 0; border-top: 1px solid var(--line); }
+
+@media (min-width: 521px) {
+  .tabs { display: none !important; }
+
+  /* two columns: the screens on the right, the sidebar docked on the left, so
+     the navigation belongs to the page instead of floating at the window edge */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 96px; column-gap: 10px; max-width: 826px; align-items: start; }
+  .app:has(#rail[hidden]) { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+  .app > .topbar { grid-column: 1 / -1; grid-row: 1; }
+  #screen-game, #screen-entry { grid-column: 1; grid-row: 2; min-width: 0; }
+
+  .rail {
+    position: sticky;
+    inset: auto;
+    top: 110px;
+    grid-column: 2;
+    grid-row: 2;
+    width: 96px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 1px;
+    padding: 8px 6px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; padding: 8px 3px; }
+  .rail button svg { width: 19px; height: 19px; }
+  .view.with-rail { padding-inline-end: 0; }
+  #screen-game { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+  .toast { bottom: 20px; }
+  .checker { padding-bottom: 18px; }
+}
+
+/* the unit screen keeps its full 1040 content column, with the sidebar beside it */
+@media (min-width: 900px) {
+  .app:has(#view .mu-screen) { max-width: 1146px; }
+}
+
+/* the waiting line shown while a saved session is restored, so a reload never
+   looks like being logged out */
+.boot-wait { display: grid; place-items: center; min-height: 62vh; text-align: center; color: var(--muted); font-size: 13px; }
+.boot-wait b { display: block; margin-bottom: 6px; font: 700 16px/1.5 "Reem Kufi", "Noto Naskh Arabic", Tahoma, sans-serif; color: var(--sand); }
+
+/* the unit screen while its side data is still loading: a line, not the create-a-unit screen */
+.mu-wait { display: grid; place-items: center; min-height: 46vh; color: var(--muted); font: 13px/1.6 "Noto Naskh Arabic", Tahoma, sans-serif; }
+
+/* ===========================================================================
+   depth build. The base below is the reviewer's ui-warera.depth.v1.css, adapted
+   to this markup and loaded last; the nine layers are added on top of it.
+   Nothing here glows, blurs, blends or animates: every value is a static paint,
+   so scrolling costs no repaint.
+   =========================================================================== */
+
+/* ---- base: shade instead of outlines, quiet headers, quiet labels ---------- */
+.mu-cover .mu-art { z-index: 1; }
+.mu-cover::after { z-index: 1; }
+.mu-cover .mu-head, .mu-cover .mu-online { z-index: 2; }
+
+.mu-card, .mu-meta > div, .mu-man {
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 -1px 0 rgba(0,0,0,.40);
+}
+.mu-meta span { color: var(--muted); }
+.mu-h { background: none; border: 0; box-shadow: none; color: var(--muted); font-size: 13px; }
+.mu-h small { order: 3; margin: 0; }
+.mu-h::after {
+  content: ""; order: 2; flex: 1; height: 1px;
+  background: linear-gradient(270deg, var(--line), transparent);
+}
+
+/* flat glyphs everywhere small; the painted set stays on the cover and the crest */
+.mu .fg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.mu-h .fg { width: 16px; height: 16px; opacity: .75; }
+.mu-meta .fg { width: 15px; height: 15px; opacity: .7; }
+.mu .mu-btn .fg { width: 16px; height: 16px; }
+
+/* the icon row: flat glyphs, dimmed, only the active one lit */
+.mu-nav .fg { width: 26px; height: 26px; opacity: .45; }
+.mu .mu-nav button { color: var(--muted); }
+.mu .mu-nav button:first-child { color: var(--sand); }
+.mu .mu-nav button:first-child .fg { opacity: .95; }
+
+/* ---- L1 page: vertical gradient, a warm halo in the upper third, an edge vignette */
+html { background: #06070a; }
+body { background: transparent; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(120,72,26,.26), rgba(120,72,26,0) 62%),
+    radial-gradient(135% 95% at 50% 42%, rgba(0,0,0,0) 44%, rgba(0,0,0,.58) 100%),
+    linear-gradient(180deg, #1b1206 0%, #150f0a 16%, #0d0c0c 52%, #06070a 100%);
+}
+
+/* ---- L2 texture: grain at one scale, hairline scratches at a larger one ----- */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    url("panel-texture.webp"),
+    repeating-linear-gradient(102deg, rgba(255,255,255,.05) 0 1px, transparent 1px 90px),
+    repeating-linear-gradient(168deg, rgba(255,255,255,.04) 0 1px, transparent 1px 137px);
+  background-size: 128px 128px, auto, auto;
+  opacity: .05;
+}
+
+/* ---- L3 the painted cover, plus an inner vignette and a fine grain over it --- */
+.mu-cover { height: 226px; }
+.mu-cover .mu-art {
+  position: absolute; inset: 0;
+  background-image: url("cover-phone.jpg");
+  background-image: image-set(url("cover-phone.webp") type("image/webp"), url("cover-phone.jpg") type("image/jpeg"));
+  background-size: cover; background-position: center 45%; background-repeat: no-repeat;
+}
+.mu-cover .mu-art::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: url("panel-texture.webp"); background-size: 128px 128px; opacity: .07;
+}
+.mu-cover .mu-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 50% 38%, rgba(0,0,0,0) 42%, rgba(6,7,10,.62) 100%),
+    linear-gradient(180deg, rgba(6,7,10,.35) 0%, rgba(0,0,0,0) 26%);
+}
+
+/* ---- L4 a warm halo behind the cover, and a mist band where it meets the page */
+.mu {
+  background-image: radial-gradient(115% 22% at 50% 210px, rgba(198,120,52,.13), rgba(198,120,52,0) 72%);
+}
+.mu-cover::after {
+  background:
+    linear-gradient(transparent 32%, rgba(13,14,16,.97)),
+    radial-gradient(120% 50% at 50% 100%, rgba(176,118,64,.14), rgba(176,118,64,0) 74%);
+}
+
+/* ---- L5 panels cut into the page: dark at the top, a lighter edge at the
+        bottom, a hairline between sections, and a warm bleed into the first one */
+.mu-body {
+  background-image: url("panel-texture.webp"), repeating-linear-gradient(45deg, transparent 0 7px, rgba(255,255,255,.015) 7px 8px);
+  background-size: 128px 128px, auto;
+  box-shadow: inset 0 10px 16px -16px rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.045);
+  border-block-end: 1px solid rgba(0,0,0,.45);
+}
+.mu-sec { position: relative; border-top: 1px solid rgba(255,255,255,.04); }
+.mu-sec:first-of-type { border-top: 0; }
+.mu-meta {
+  background-image: url("panel-texture.webp"), radial-gradient(130% 80% at 50% 0%, rgba(196,120,52,.13), rgba(196,120,52,0) 70%);
+  background-size: 128px 128px, auto;
+}
+
+/* corner brackets on the panel that holds the stat cards: 1px, low contrast */
+#mu-power > .mu-body { position: relative; }
+#mu-power > .mu-body::before {
+  content: ""; position: absolute; inset: 6px; pointer-events: none; opacity: .22;
+  background:
+    linear-gradient(var(--sand),var(--sand)) 0 0/10px 1px no-repeat,
+    linear-gradient(var(--sand),var(--sand)) 0 0/1px 10px no-repeat,
+    linear-gradient(var(--sand),var(--sand)) 100% 0/10px 1px no-repeat,
+    linear-gradient(var(--sand),var(--sand)) 100% 0/1px 10px no-repeat,
+    linear-gradient(var(--sand),var(--sand)) 0 100%/10px 1px no-repeat,
+    linear-gradient(var(--sand),var(--sand)) 0 100%/1px 10px no-repeat,
+    linear-gradient(var(--sand),var(--sand)) 100% 100%/10px 1px no-repeat,
+    linear-gradient(var(--sand),var(--sand)) 100% 100%/1px 10px no-repeat;
+}
+
+/* ---- L6 + L7 the card plate: a slight vertical gradient, one corner catching
+        light, a 1px inner border, a 1px top highlight, a soft outer shadow ----- */
+.mu-card {
+  border-radius: 6px;
+  background-color: var(--panel-2);
+  background-image:
+    url("panel-texture.webp"),
+    radial-gradient(120% 150% at 100% 0%, rgba(255,255,255,.05), rgba(255,255,255,0) 58%),
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 62%);
+  background-size: 128px 128px, auto, auto;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 1px rgba(255,255,255,.025),
+              0 1px 2px rgba(0,0,0,.45), 0 8px 14px -14px rgba(0,0,0,.85);
+  border-bottom: 0; padding-bottom: 12px;
+}
+.mu-card.atk { background-image: url("panel-texture.webp"), radial-gradient(120% 150% at 100% 0%, rgba(255,255,255,.045), rgba(255,255,255,0) 58%), linear-gradient(200deg, rgba(184,84,80,.26), rgba(0,0,0,0) 70%), linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 62%); background-size: 128px 128px, auto, auto, auto; }
+.mu-card.hp  { background-image: url("panel-texture.webp"), radial-gradient(120% 150% at 100% 0%, rgba(255,255,255,.045), rgba(255,255,255,0) 58%), linear-gradient(200deg, rgba(79,157,105,.26), rgba(0,0,0,0) 70%), linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 62%); background-size: 128px 128px, auto, auto, auto; }
+.mu-card.vault { background-color: var(--well); }
+
+/* the thin accent rule under the number, stopping short of the card edge */
+.mu-card::after {
+  content: ""; position: absolute; inset-inline: 8px; inset-block-end: 3px; height: 2px;
+  background: var(--tone); border-radius: 2px; opacity: .8;
+}
+
+/* ---- L8 content above the plate: a short shadow, the micro-label, the indicator */
+.mu-card > b { text-shadow: 0 1px 1px rgba(0,0,0,.55); }
+.mu-card > span { white-space: normal; }
+.mu-card > span .ml { display: block; margin-top: 2px; font-size: 10px; line-height: 12px; font-style: normal; color: var(--muted); opacity: .6; }
+.mu-card > u.ga {
+  position: absolute; inset-block-start: 8px; inset-inline-start: 8px;
+  width: 24px; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.06);
+}
+.mu-card > u.ga::after {
+  content: ""; position: absolute; inset-block: 0; inset-inline-start: 0;
+  width: var(--p, 0%); background: var(--tone); opacity: .6; border-radius: 2px;
+}
+
+/* ---- L9 light from above: a wash under the status bar and the hairline where it ends */
+.topbar { box-shadow: inset 0 -1px 0 rgba(255,214,150,.06); }
+.topbar::before {
+  content: ""; position: absolute; inset-inline: -12px; top: 0; height: 84px; pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 0, rgba(255,206,140,.08), rgba(255,206,140,0) 72%);
+}
+.topbar::after {
+  content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,214,150,.18), transparent);
+}
+
+/* ---- one type scale (10 / 13 / 20), one radius (6), a 4px grid -------------- */
+.mu { --r: 6px; }
+.mu-h { padding: 8px 12px; }
+.mu-meta > div { border-radius: 4px; }
+.mu-meta b { font-size: 13px; }
+.mu-body { padding: 12px; }
+.mu-card > span { font-size: 10px; }
+.mu-card > b { font-size: 20px; }
+.mu-card > i { font-size: 10px; }
+.mu-two { gap: 8px; }
+.mu-three { gap: 8px; margin-top: 8px; }
+.mu-man { border-radius: 6px; padding: 8px; }
+.mu-man .who b { font-size: 13px; }
+.mu-man .who span { font-size: 10px; }
+.mu-tile { border-radius: 6px; }
+.mu-tile b, .mu-tile strong { font-size: 13px; }
+.mu-tile small { font-size: 10px; }
+.mu .mu-btn { border-radius: 4px; font-size: 13px; }
+.mu label { font-size: 10px; }
+.mu-note { font-size: 13px; }
+.mu-kicker { font-size: 10px; }
+.mu-badge { font-size: 10px; }
+.mu-name { font-size: 20px; }
+.mu-nav button { font-size: 10px; }
+.mu .mu-in { font-size: 16px; }   /* 16px keeps iOS from zooming the page on focus */
+
+@media (max-width: 380px) {
+  .mu-card { padding-bottom: 12px; }
+  .mu-card > u.ga { width: 22px; }
+}
+
+/* the grain tile is an alpha-only white grain now, so it composites quietly over
+   any surface without a blend mode; and the section title stays muted */
+.mu .mu-h { color: var(--muted); }
+.mu .mu-h .fg { color: var(--muted); }
+.mu .mu-nav button { color: var(--muted); }
+.mu-card > span { color: var(--muted); }
+.mu-body { background-image: url("panel-texture.webp"), repeating-linear-gradient(45deg, transparent 0 7px, rgba(255,255,255,.015) 7px 8px); }
+
+/* ---- spec closeout: the remaining named details -------------------------- */
+
+/* 2.4 the header's own mark: a 3px by 14px neutral tick before the title */
+.mu-h::before {
+  content: ""; order: 0; flex: none; width: 3px; height: 14px; border-radius: 2px;
+  background: rgba(255,255,255,.18);
+}
+
+/* 2.5 money is the one figure in gold: the treasury card, not the papers card */
+.mu-card.vault:not(.blue) > b { color: var(--sand); }
+
+/* 5.5 line heights fixed to the grid, 5.6 tracking */
+.mu-card > span, .mu-meta span, .mu-kicker, .mu-badge, .mu label, .mu-nav button { line-height: 12px; }
+.mu-h, .mu-meta b, .mu-man .who b, .mu-tile b, .mu-tile strong, .mu .mu-btn, .mu-note { line-height: 20px; }
+.mu-card > b, .mu-name { line-height: 24px; }
+.mu-h { letter-spacing: .2px; }
+
+/* 8.5 reduced motion: no roll, no transition */
+@media (prefers-reduced-motion: reduce) {
+  .mu *, .mu-card *, .mu-nav *, .mu-h * { transition-duration: 0ms !important; animation: none !important; }
+}
+
+/* header order fixed: tick, emblem, title, fading rule, count */
+.mu .mu-h { font-size: 13px; }
+.mu .mu-h::before { order: -1; }
+.mu .mu-h .fg { order: 0; margin-inline-end: 6px; }
+.mu .mu-h::after {
+  order: 1; flex: 1; height: 1px; margin-inline: 10px; opacity: .9;
+  background: linear-gradient(270deg, var(--line), transparent);
+}
+.mu .mu-h small { order: 2; }
